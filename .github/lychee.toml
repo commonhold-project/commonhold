@@ -25,4 +25,5 @@ remap = [
 exclude = [
     '^https://www\.gatesnotes\.com/',
     '^https://[a-z0-9-]+\.substack\.com/',
+    '^https://help\.shopify\.com/',
 ]

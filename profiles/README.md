@@ -43,7 +43,7 @@ Planned tooling: a validator for published manifests, a generator for level 0, a
 | Area | Requirement in outline | Candidate building blocks | Addresses |
 |---|---|---|---|
 | Identification | The agent signs its requests and publishes its keys and operator. | Web Bot Auth, Client ID Metadata Documents | `GAP-ID-01`, `GAP-COM-02` |
-| Approval modes | The person chooses whether the agent needs confirmation for every consequential action, for actions outside set criteria, or for none. | The three modes reported for consumer purchasing agents in the EU proposal for a Digital Fairness Act (from secondary commentary; to be checked against the proposal text) | `GAP-UI-03` |
+| Approval modes | The person chooses whether the agent needs confirmation for every consequential action, for actions outside set criteria, or for none. | The three choices that Article 26(2) of the EU proposal for a Digital Fairness Act gives a consumer on first use of an automated system for contracting ([European Commission](https://commission.europa.eu/document/0575d59f-554f-4a9e-b54b-e6b717175809_en), read 2026-12-02) | `GAP-UI-03` |
 | Receipts | Every consequential action leaves a durable record that the person can inspect and export. | Signed provider responses, mandates | `GAP-ID-03`, `GAP-UI-03` |
 | Rendering | The agent hosts provider-authored UI in a sandbox and draws declarative UI from a published basic catalogue. | MCP Apps, A2UI | `GAP-UI-05` |
 | Containment | Credentials are unreadable to the model; provider text is treated as data; tools run sandboxed by default; the agent is not reachable from the internet by default. | OWASP guidance, MCP security best practices | `GAP-SEC-02` |

@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" width="96" alt="Commonhold logo">
+
 # Commonhold
 
 **An open architecture and profiles for the agent web.**

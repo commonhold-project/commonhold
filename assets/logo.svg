@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Commonhold</title>
+  <rect width="512" height="512" rx="112" fill="#133d2e"/>
+  <g stroke-width="20" stroke-linejoin="round">
+    <path fill="#f0a63a" stroke="#f0a63a" d="M401.06 146.09 A182 182 0 0 0 267.40 74.36 L270.02 136.82 A120 120 0 0 1 349.55 180.84 Z"/>
+    <g fill="#f3efe4" stroke="#f3efe4">
+      <path d="M229.44 75.95 A182 182 0 0 0 107.27 151.11 L161.84 181.61 A120 120 0 0 1 232.05 138.41 Z"/>
+      <path d="M88.73 184.28 A182 182 0 0 0 88.73 327.72 L143.30 297.22 A120 120 0 0 1 143.30 214.78 Z"/>
+      <path d="M107.27 360.89 A182 182 0 0 0 229.44 436.05 L232.05 373.59 A120 120 0 0 1 161.84 330.39 Z"/>
+      <path d="M267.40 437.64 A182 182 0 0 0 401.06 365.91 L349.55 331.16 A120 120 0 0 1 270.02 375.18 Z"/>
+    </g>
+  </g>
+</svg>

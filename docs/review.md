@@ -22,7 +22,7 @@ In the table of standards bodies, the column "What it leaves out" matters most, 
 
 A confirmation is as useful as a correction. "I read these five entries against their sources on 2026-12-10 and they are correct" moves the project forward.
 
-- **To report a review**, open an issue with the *Landscape review* form in the [issue chooser](https://github.com/commonhold-project/commonhold/issues/new/choose). It asks which entries you checked, on which date, and what you found.
+- **To report a review**, open an issue with the [*Landscape review* form](https://github.com/commonhold-project/commonhold/issues/new?template=landscape-review.yml). It asks which entries you checked, on which date, and what you found. A review is recorded only when it was reported this way, so that every line of the record links to a public report. A review sent by email or in a chat is not recorded; please put it into the form. The form needs a GitHub account.
 - **To correct a single entry**, use the *Landscape correction or addition* form, or open a pull request.
 - **If a listed gap is already being closed somewhere**, use the *Gap report* form.
 
@@ -44,9 +44,9 @@ A review confirms or corrects statements of fact. It does not endorse this proje
 
 ## Review record
 
-An entry counts as reviewed when someone other than the person who wrote or last changed it has read it against its primary source. The maintainer adds a line here for each reported review.
+An entry counts as reviewed when someone other than the person who wrote or last changed it has read it against its primary source. The maintainer adds a line here for each review reported through the form, with a link to the report.
 
-| Date | Section | Entries | Reviewed by | Affiliation | Result |
-|---|---|---|---|---|---|
+| Date | Section | Entries | Reviewed by | Affiliation | Result | Report |
+|---|---|---|---|---|---|---|
 
 No review has been recorded yet.

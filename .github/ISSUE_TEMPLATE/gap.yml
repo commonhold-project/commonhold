@@ -1,0 +1,44 @@
+name: Gap report
+description: Something the architecture needs that no specification covers, or evidence that a listed gap is being closed.
+title: "[gap] "
+labels: ["gap"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of report
+      options:
+        - A new gap
+        - A listed gap is already covered or being worked on
+        - A listed gap is described incorrectly
+    validations:
+      required: true
+  - type: input
+    id: gap-id
+    attributes:
+      label: Existing gap ID
+      description: Leave empty for a new gap.
+      placeholder: e.g. GAP-DISC-01
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is missing, and for whom. One concrete situation in which the gap bites is more useful than a general statement.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Sources that show the gap exists or is being closed, such as scope statements, charters, issues or specifications. Say so if this is an inference.
+    validations:
+      required: true
+  - type: textarea
+    id: direction
+    attributes:
+      label: Possible direction
+      description: Optional. Which existing specifications could be composed or profiled to address it.
+    validations:
+      required: false

@@ -1,0 +1,7 @@
+# Local research material (raw notes and the German research report); not part of the published project
+research_notes/
+reports/
+
+.idea/
+.DS_Store
+node_modules/

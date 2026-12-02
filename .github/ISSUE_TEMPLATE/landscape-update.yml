@@ -1,0 +1,49 @@
+name: Landscape correction or addition
+description: A specification is missing, outdated or described incorrectly in docs/landscape.md.
+title: "[landscape] "
+labels: ["landscape"]
+body:
+  - type: input
+    id: subject
+    attributes:
+      label: Specification or project
+      placeholder: e.g. A2A
+    validations:
+      required: true
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Layer
+      options:
+        - Identity and delegation (ID)
+        - Communication (COM)
+        - Description and semantics (SEM)
+        - Discovery (DISC)
+        - Transactions (TXN)
+        - Presentation (UI)
+        - Data and logic (DATA)
+        - Security and trust (SEC)
+        - Standards bodies and umbrella efforts
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change
+      description: State what the page says now and what it should say.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Primary source
+      description: Link to the specification, repository or announcement of the governing body, with the date you read it (YYYY-MM-DD).
+    validations:
+      required: true
+  - type: input
+    id: affiliation
+    attributes:
+      label: Affiliation
+      description: If you work on the specification or for an organisation that backs it, please say so.
+    validations:
+      required: false

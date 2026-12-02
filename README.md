@@ -1,8 +1,8 @@
-# The Agent Web
+# Commonhold
 
-> **Working title.** The name is not final; see [About the name](#about-the-name).
+**An open architecture and profiles for the agent web.**
 
-**A vendor-neutral reference architecture, standards map and gap register for an internet whose human interface is a personal AI agent, written from the side of user-owned agents and small providers.**
+Commonhold is a vendor-neutral reference architecture, standards map and gap register for an internet whose human interface is a personal AI agent. It is written from the side of user-owned agents and small providers. Why it is called that is explained in [About the name](#about-the-name).
 
 Status: early draft, request for comments. Landscape data is a snapshot of **2026-12-02**.
 
@@ -20,7 +20,7 @@ Taken to its end, one dynamic system carries any digital exchange between people
 
 ## Why this repository exists
 
-The thesis is not new, and most of its building blocks exist. What is missing is the open, user-side assembly.
+The thesis is not new, and most of its building blocks exist. The field it belongs to is usually called the agentic web. What is missing is the open, user-side assembly.
 
 - **The protocol core has consolidated.** MCP (agent to tool) and A2A (agent to agent) are both governed by the Agentic AI Foundation under the Linux Foundation.
 - **The edges are fragmented or unowned.** Open search and ranking, identity and delegation for a *personal* agent, a portable presentation contract, semantics for services and quotes, neutral access to payment rails, and person-to-person messaging through agents have no settled standard.
@@ -110,4 +110,6 @@ Code and schemas are licensed under [Apache-2.0](LICENSE). Documentation and spe
 
 ## About the name
 
-"The Agent Web" is a working title. "AgentWeb" is already the name of a widely used Android library and of unrelated products, and "Agentic Web" is the generic term for the whole field. The scope here is also wider than the web in the narrow sense, because it includes messaging, apps and agents that never touch a browser. A distinct project name with a descriptive subtitle will replace the working title before the first tagged release.
+Commonhold is a form of property ownership in England and Wales. Each owner holds their own unit outright, and the parts everyone shares are owned and managed by an association of those owners. There is no landlord above them.
+
+That is the arrangement this project wants for the agent web. A person owns their agent, with its keys, memory and records. A provider owns its presence, under an identifier it controls. The protocols and profiles between them are the common parts, and no single company is the landlord.

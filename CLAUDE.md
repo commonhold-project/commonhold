@@ -10,6 +10,20 @@ Commonhold is a documentation project: a reference architecture, a dated map of 
 
 The project deliberately defines no new wire protocol, agent format, token or ledger, and operates no index. Do not add or propose such things. Record the need as a gap instead.
 
+## Where the project stands
+
+The project is in stage 1 of `docs/roadmap.md`, the map. The stage ends when every landscape entry has been checked against its primary source by someone other than its author, and corrections from people outside the project have been merged. `docs/review.md` holds the record of the reviews so far.
+
+When someone asks what to do next or how to help, the answer for now is a review:
+
+- Take one section or one entry of `docs/landscape.md` that matches the person's expertise, not the whole page.
+- Follow `docs/review.md`. For each entry it asks about status, governance, purpose, reported adoption and source, and about specifications that are missing.
+- Read the entries of `docs/gaps.md` for the same layer as well. A gap that an existing specification already covers is the most useful finding.
+- Do the check against the primary source: fetch it and quote the passage that confirms or contradicts the entry. Do not confirm an entry from memory. A review done this way counts, as `docs/review.md` says. Show the person the result before it is reported, ask what they know from their own work that the sources do not show, and say in the report that a model helped.
+- Report through the "Landscape review" form in the issue chooser, or open a pull request with the correction and its source.
+
+Do not start on profiles, validators, generators or other tooling before the exit criterion of stage 1 is met. The roadmap says that a stage which does not meet its exit criterion is not followed by the next. If such work is wanted earlier, the roadmap has to change first.
+
 ## Commands
 
 There is nothing to build or test locally. Two checks run on pull requests:

@@ -32,6 +32,12 @@ A correction needs a link to the primary source and the date you read it. The ru
 
 People who work on a specification know it best, and their review is welcome. If you work on a specification you checked, or for an organisation that backs it, please say so in the report. The connection is recorded together with the review.
 
+## Reviewing with an AI model
+
+A review may be done with the help of an AI model, and it counts. Two conditions apply. The model reads the primary sources for the check and does not answer from memory. The person who reports the review has looked at the result and stands behind it. Please say in the report that a model helped.
+
+The landscape was itself compiled with the help of a model. What you know from your own work is the part a model cannot add, so a remark such as "this is out of date, the group decided otherwise last month" is worth more than a confirmed version number.
+
 ## What a review means
 
 A review confirms or corrects statements of fact. It does not endorse this project, its architecture or its conclusions, and it will not be presented as an endorsement. Reviewers are named in the record below only if they agree to it.

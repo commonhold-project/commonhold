@@ -1,0 +1,21 @@
+# Configuration for the link check in .github/workflows/links.yml.
+
+# Check anchors as well, so that links between the documents stay valid when
+# headings are renamed.
+include_fragments = "full"
+
+# 429 means the server is rate-limiting the checker, not that the page is gone.
+accept = ["200..=299", "429"]
+
+max_retries = 5
+retry_wait_time = 10
+timeout = 30
+max_concurrency = 8
+
+# Sites that refuse automated requests although the page exists (403 from CI
+# runners, 200 in a browser). Check these by hand when you touch the line that
+# cites them.
+exclude = [
+    '^https://www\.gatesnotes\.com/',
+    '^https://[a-z0-9-]+\.substack\.com/',
+]

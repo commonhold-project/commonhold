@@ -26,7 +26,7 @@ The thesis is not new, and most of its building blocks exist. The field it belon
 
 - **The protocol core has consolidated.** MCP (agent to tool) and A2A (agent to agent) are both governed by the Agentic AI Foundation under the Linux Foundation.
 - **The edges are fragmented or unowned.** Open search and ranking, identity and delegation for a *personal* agent, a portable presentation contract, semantics for services and quotes, neutral access to payment rails, and person-to-person messaging through agents have no settled standard.
-- **Standards bodies scope several of these out.** IETF DAWN excludes internet-wide indexing, IETF agentproto excludes human-to-agent UI, the draft W3C Agentic Web charter excludes agents that act without a browser, and NIST has deferred consumer-owned agents.
+- **Standards bodies scope several of these out.** IETF DAWN excludes internet-wide indexing in its initial phase, IETF agentproto excludes human-to-agent UI, the draft W3C Agentic Web charter excludes agents that call a site directly, without a browser, and NIST has deferred consumer-owned agents.
 - **The centralised variant already ships.** One assistant, its own directory, its own ranking, its own wallet.
 
 Sources for each statement are in [docs/landscape.md](docs/landscape.md) and [docs/prior-art.md](docs/prior-art.md).

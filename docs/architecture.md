@@ -69,7 +69,7 @@ Three identities appear in every interaction: the person, the user agent acting 
 
 Existing specifications cover the simple case well: a named client may call one server with given scopes for one user (OAuth 2.1 as profiled by MCP), and an agent can sign its HTTP requests (Web Bot Auth). They cover the enterprise case, where both sides trust one authorisation server.
 
-They do not cover a person's self-chosen agent as a principal (`GAP-ID-01`), limits by amount or purpose in a provider-independent form (`GAP-ID-02`), one place to see and revoke every delegation (`GAP-ID-03`), or a way for a small operator's agent to be recognised as legitimate (`GAP-ID-04`).
+The cases beyond that are open. For a person's self-chosen agent as a principal (`GAP-ID-01`) and for limits by amount or purpose in a provider-independent form (`GAP-ID-02`), specifications exist at an early stage, and no adoption of them was found. Nothing settled was found for one place to see and revoke every delegation (`GAP-ID-03`) or for a way for a small operator's agent to be recognised as legitimate (`GAP-ID-04`).
 
 ### Communication (`COM`)
 

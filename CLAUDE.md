@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repository is
+
+Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. There is no application code and no build. Profiles with reference implementations and conformance tests are stage 2 of `docs/roadmap.md`; until then every change is a change to Markdown, Mermaid or repository tooling.
+
+"Commonhold" is the name of the project. "Agent web" and "agentic web" name the field, not the project.
+
+The project deliberately defines no new wire protocol, agent format, token or ledger, and operates no index. Do not add or propose such things. Record the need as a gap instead.
+
+## Commands
+
+There is nothing to build or test locally. Two checks run on pull requests:
+
+- **DCO** (`.github/workflows/dco.yml`): every commit needs a `Signed-off-by` trailer that matches its author or committer. Commit with `git commit -s`.
+- **Links** (`.github/workflows/links.yml`): lychee checks the links in all Markdown files, including anchors between documents. With lychee installed, the same check runs locally as `lychee --config .github/lychee.toml "./**/*.md"`. Sites that refuse requests from CI runners are excluded in `.github/lychee.toml`. Add to that list only after confirming by hand that the page exists.
+
+Do not assume that a Mermaid diagram renders. After changing one, look at the rendered file on GitHub; the branch view is enough.
+
+## How changes reach main
+
+- `main` is protected: no direct pushes and no force pushes. Work on a branch and open a pull request. Merging is the maintainer's step.
+- One topic per pull request.
+- Changes to the architecture, the principles, the roadmap or `GOVERNANCE.md` stay open for at least seven days. Corrections with a primary source can be merged quickly.
+- Commit messages and pull request descriptions are public. Do not put links to agent sessions or other private resources in them.
+
+## How the documents depend on each other
+
+- `docs/architecture.md` is the source of the vocabulary: six roles and eight layer codes (`ID`, `COM`, `SEM`, `DISC`, `TXN`, `UI`, `DATA`, `SEC`). The "Architecture at a glance" diagram and layer table in `README.md` are a condensed copy and must be kept in step with it.
+- `docs/landscape.md` maps existing specifications to those layers. `docs/gaps.md` lists what none of them covers. A statement that something is missing belongs in the gap register, with evidence from the landscape or from a specification's own scope statement.
+- Gap IDs have the form `GAP-<LAYER>-NN`, plus `GAP-X-NN` for cross-cutting gaps. They are referenced from `docs/architecture.md`, `docs/glossary.md` and `profiles/README.md`. Never renumber or reuse an ID; retired IDs stay retired.
+- Each gap has a stance (*Profile*, *Reference*, *Convention* or *Track*) that says what the project intends to do about it. A profile names the gaps it addresses.
+- `docs/landscape.md`, `docs/gaps.md` and `docs/prior-art.md` each carry a snapshot date, and `README.md` repeats the landscape's. Move a page's date only when the whole page was reviewed; otherwise date the entry.
+- `docs/glossary.md` fixes the terms. "User agent" means the person's own agent, not a browser.
+
+## Rules for factual content
+
+`CONTRIBUTING.md` has the full rules. These are the ones that are easy to get wrong:
+
+- Every claim has a primary source and a date (`YYYY-MM-DD`). The listed standards move quickly, so read the specification, repository or announcement itself before adding or changing an entry. Do not write versions, governance facts or adoption figures from memory.
+- Mark figures reported by a vendor or by a party with a commercial interest with †.
+- Say what is not known. "Not found in a limited search" is acceptable; a guess presented as a fact is not.
+- Describe every specification and product in the same neutral terms, whoever backs it.
+- A profile composes existing specifications and introduces no new wire format. A normative requirement is accepted only together with a reference implementation and a conformance test.
+
+## Style
+
+- English with British spelling (licence, organisation, decentralisation). Plain and specific, short sentences, no marketing language.
+- Diagrams are written in Mermaid so that they can be reviewed as text.
+- Code and schemas are licensed under Apache-2.0, documentation and specification prose under CC-BY-4.0.
+
+## Assets
+
+`assets/logo.svg` is the master of the mark. `assets/avatar.png` and `assets/social-preview.png` are derived from it. Colours: green `#133d2e`, cream `#f3efe4`, amber `#f0a63a`.
+
+## Local material
+
+`research_notes/` and `reports/` are ignored by Git. They hold the raw research behind the first snapshot and are not part of the published project. Treat them as leads: a claim taken from them still has to be checked against its primary source.

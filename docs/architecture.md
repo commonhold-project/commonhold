@@ -85,7 +85,7 @@ Open points are a minimal conformance tier for providers (`GAP-COM-01`), agents 
 
 A provider describes itself in a **manifest**: who it is, which endpoints it runs, which capabilities they offer. Several manifest formats exist (A2A Agent Card, MCP Server Card, AI Catalog) next to schema.org markup on ordinary pages.
 
-What a capability *means* is less settled. There is no shared vocabulary for services, availability, quotes and cancellation (`GAP-SEM-01`), no common classification of a capability by side effect, cost and required approval (`GAP-SEM-02`), and no way for a person's agent to broadcast a need and receive offers (`GAP-SEM-03`).
+What a capability *means* is less settled. schema.org has terms for services, availability, reservations and price quotes; none was found for deposits or cancellation terms, and in the commerce protocols everything beyond a fixed-price cart of physical goods is at proposal stage (`GAP-SEM-01`). There is no common classification of a capability by side effect, cost and required approval (`GAP-SEM-02`), and no way for a person's agent to broadcast a need and receive offers (`GAP-SEM-03`).
 
 ### Discovery (`DISC`)
 

@@ -1,0 +1,50 @@
+# Checks that every commit in a pull request carries a Developer Certificate of
+# Origin sign-off (`git commit -s`), as CONTRIBUTING.md requires.
+name: DCO
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  sign-off:
+    name: DCO sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every commit is signed off
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          # One line per commit: sha, author email, committer email and the
+          # base64-encoded message, separated by the ASCII unit separator.
+          # Merge commits and commits authored by bots are not checked.
+          gh api --paginate "repos/${REPO}/pulls/${PR}/commits" --jq '
+            .[]
+            | select((.parents | length) < 2)
+            | select((.author.type // "") != "Bot")
+            | [.sha, .commit.author.email, .commit.committer.email, (.commit.message | @base64)]
+            | join("\u001f")' > commits.txt
+
+          failed=0
+          while IFS=$'\x1f' read -r sha author committer message; do
+            # Addresses from all Signed-off-by trailers, lower-cased.
+            signers=$(printf '%s' "$message" | base64 --decode \
+              | sed -nE 's/^Signed-off-by: .*<([^<>]+)>[[:space:]]*$/\1/p' \
+              | tr '[:upper:]' '[:lower:]')
+            if [ -n "$signers" ] \
+              && printf '%s\n' "$signers" | grep -qxF -e "${author,,}" -e "${committer,,}"; then
+              echo "signed off  ${sha:0:7}"
+            else
+              echo "::error::Commit ${sha:0:7} has no Signed-off-by line that matches its author or committer. See CONTRIBUTING.md."
+              failed=1
+            fi
+          done < commits.txt
+
+          exit "$failed"

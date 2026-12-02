@@ -6,7 +6,7 @@ How to read it:
 
 - "Status" is the latest version or maturity that could be found on the snapshot date.
 - "Reported adoption" marked † is reported by the vendor or by a party with a commercial interest and has not been independently confirmed.
-- The page was compiled from desk research. Entries have not yet been checked against the primary source by a second reader. Corrections are welcome; see [CONTRIBUTING.md](../CONTRIBUTING.md).
+- The page was compiled from desk research. Entries have not yet been checked against the primary source by a second reader. What such a check involves, and which reviews have been recorded, is in [review.md](review.md). Corrections are welcome; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Communication (`COM`)
 

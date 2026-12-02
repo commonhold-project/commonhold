@@ -98,13 +98,14 @@ flowchart LR
 - [Architecture](docs/architecture.md): roles, layers, reference flows, the position on decentralisation and ledgers.
 - [Landscape](docs/landscape.md): the standards map.
 - [Gaps](docs/gaps.md): the gap register.
+- [Reviewing the landscape](docs/review.md): what a check against the primary sources involves, and the record of reviews.
 - [Prior art](docs/prior-art.md): who stated the thesis before, what failed earlier and why, and the strongest objections.
 - [Roadmap](docs/roadmap.md): stages and exit criteria.
 - [Glossary](docs/glossary.md).
 
 ## Contributing
 
-Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
+Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. Confirming that an entry is correct helps just as much; [docs/review.md](docs/review.md) describes how. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Licence
 

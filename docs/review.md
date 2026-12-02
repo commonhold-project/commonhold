@@ -1,0 +1,46 @@
+# Reviewing the landscape
+
+The [standards landscape](landscape.md) was compiled from desk research. Stage 1 of the [roadmap](roadmap.md) ends only when every entry has been checked against its primary source by someone other than its author. This page says what such a check involves and how to report it.
+
+Nobody is asked to review the whole page. One section, or the one entry you know best, is useful.
+
+## What to check
+
+For each entry:
+
+1. **Status.** Is the version or maturity level the latest one, and is its date right?
+2. **Governance.** Are the body that owns the specification and its licence named correctly?
+3. **Purpose.** Does the entry describe what the specification does, in terms its authors would accept?
+4. **Reported adoption.** Is each figure attributed and dated, and marked with † where it comes from a vendor or from a party with a commercial interest?
+5. **Source.** Does the link lead to the primary source, and does that source support the entry?
+
+For a section as a whole: is a specification missing that belongs there?
+
+In the table of standards bodies, the column "What it leaves out" matters most, because several entries in the [gap register](gaps.md) rest on it. Please check each exclusion against the charter or scope statement itself.
+
+## How to report
+
+A confirmation is as useful as a correction. "I read these five entries against their sources on 2026-12-10 and they are correct" moves the project forward.
+
+- **To report a review**, open an issue with the *Landscape review* form in the [issue chooser](https://github.com/commonhold-project/commonhold/issues/new/choose). It asks which entries you checked, on which date, and what you found.
+- **To correct a single entry**, use the *Landscape correction or addition* form, or open a pull request.
+- **If a listed gap is already being closed somewhere**, use the *Gap report* form.
+
+A correction needs a link to the primary source and the date you read it. The rules for factual content are in [CONTRIBUTING.md](../CONTRIBUTING.md#rules-for-factual-content).
+
+## Affiliation
+
+People who work on a specification know it best, and their review is welcome. If you work on a specification you checked, or for an organisation that backs it, please say so in the report. The connection is recorded together with the review.
+
+## What a review means
+
+A review confirms or corrects statements of fact. It does not endorse this project, its architecture or its conclusions, and it will not be presented as an endorsement. Reviewers are named in the record below only if they agree to it.
+
+## Review record
+
+An entry counts as reviewed when someone other than the person who wrote or last changed it has read it against its primary source. The maintainer adds a line here for each reported review.
+
+| Date | Section | Entries | Reviewed by | Affiliation | Result |
+|---|---|---|---|---|---|
+
+No review has been recorded yet.

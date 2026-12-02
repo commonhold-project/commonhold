@@ -7,7 +7,7 @@ Thank you for considering a contribution. This project is a map first, so the mo
 1. **Corrections to the [landscape](docs/landscape.md).** A version that has moved on, a governance change, an adoption figure that is wrong, a specification that is missing.
 2. **Evidence for or against a [gap](docs/gaps.md).** A gap that someone is already closing, or a gap nobody has listed.
 3. **Critique of the [architecture](docs/architecture.md).** A role or layer that does not hold up, a flow that cannot work as drawn.
-4. **Verification.** Reading a landscape entry against its primary source and confirming or correcting it.
+4. **Verification.** Reading a landscape entry against its primary source and confirming or correcting it. [docs/review.md](docs/review.md) says what to check and how to report it.
 
 For anything larger than a correction, please open an issue first.
 

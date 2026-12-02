@@ -83,11 +83,11 @@ No open end-user agent was found that renders all three. Operating-system integr
 
 | Specification or tool | Purpose | Status | Governance | Source |
 |---|---|---|---|---|
-| Data API builder, SQL MCP Server | Typed MCP tools generated from declared entities, with role and field permissions | 2.0 | Microsoft, open source | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview) |
-| MCP Toolbox for Databases | MCP tools defined as parameterised SQL | v1.18.0 | Google, open source | [genai-toolbox](https://github.com/googleapis/genai-toolbox) |
-| Apollo MCP Server | GraphQL operations exposed as MCP tools under existing authorisation rules | Released | Apollo | [Apollo](https://www.apollographql.com/docs/apollo-mcp-server) |
-| Linked Web Storage (successor to Solid) | User-owned storage | Working draft (2026-11-23) | W3C | [W3C](https://www.w3.org/standards/history/lws10-core/) |
-| AT Protocol | Signed repositories, portable identity, federation | IETF working group `atp` active; public data only | IETF | [IETF](https://datatracker.ietf.org/group/atp/about/), [atproto.com](https://atproto.com/guides/overview) |
+| Data API builder, SQL MCP Server | Seven generic MCP tools for reading and writing declared entities, with role and field permissions; stored procedures can be registered as further tools | v2.1.7 (2026-11-20) | Microsoft; MIT | [Microsoft Learn](https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview), [releases](https://github.com/Azure/data-api-builder/releases) |
+| MCP Toolbox for Databases | Prebuilt generic database tools, and custom MCP tools defined as parameterised SQL | v1.18.0 (2026-11-20) | Google; Apache-2.0 | [mcp-toolbox](https://github.com/googleapis/mcp-toolbox) (renamed from `genai-toolbox`) |
+| Apollo MCP Server | GraphQL operations exposed as MCP tools under existing authorisation rules | v2.3.1 (2026-12-01) | Apollo; MIT | [Apollo](https://www.apollographql.com/docs/apollo-mcp-server), [repository](https://github.com/apollographql/apollo-mcp-server) |
+| Linked Web Storage (draws on the Solid Protocol) | Storage on servers the user chooses, with authentication and authorisation for the applications that use it | Working Draft (2026-11-23); the working group's charter ends on 2027-01-08 | W3C Linked Web Storage Working Group | [W3C](https://www.w3.org/TR/lws10-core/), [charter](https://www.w3.org/2024/09/linked-web-storage-wg-charter.html) |
+| AT Protocol | Signed repositories, portable identity, federation | IETF working group `atp` chartered on 2026-03-19, no adopted draft yet; its charter excludes non-public data. "Spaces" for non-public data in public beta since 2026-12-01 | Core protocol in standardisation at the IETF; the other parts are specified at atproto.com | [IETF](https://datatracker.ietf.org/group/atp/about/), [atproto.com](https://atproto.com/specs/atp), [Spaces announcement](https://atproto.com/blog/the-spaces-public-beta-is-now-live) |
 
 ## Standards bodies and umbrella efforts
 

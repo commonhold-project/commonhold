@@ -74,7 +74,7 @@ Absence of a finding is not proof of absence. The research behind this page was 
 |---|---|---|---|
 | `GAP-DATA-01` | **Delegated identity in the data layer.** It is not standardised how a capability layer receives the combined identity of agent and person and maps it to row and field rules. | Inference from the vendor toolkits in the landscape. | Convention |
 | `GAP-DATA-02` | **Portable memory.** Moving what an assistant knows about a person to another assistant works only as copy and paste of a text summary. | [Claude memory import](https://claude.com/import-memory). | Profile |
-| `GAP-DATA-03` | **User-owned storage.** The standards-track candidate is still a working draft, and AT Protocol standardisation covers public data only. | [W3C Linked Web Storage](https://www.w3.org/standards/history/lws10-core/); [IETF `atp`](https://datatracker.ietf.org/group/atp/about/). | Track |
+| `GAP-DATA-03` | **User-owned storage.** The standards-track candidate is still a working draft. The charter of the IETF working group on AT Protocol excludes non-public data; AT Protocol's own "Spaces" for such data entered public beta on 2026-12-01. | [W3C Linked Web Storage](https://www.w3.org/TR/lws10-core/); [IETF `atp`](https://datatracker.ietf.org/group/atp/about/); [atproto.com](https://atproto.com/blog/the-spaces-public-beta-is-now-live). | Track |
 
 ## Security and trust
 

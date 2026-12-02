@@ -12,6 +12,13 @@ retry_wait_time = 10
 timeout = 30
 max_concurrency = 8
 
+# GitHub throttles anonymous requests for rendered file pages and answers 503,
+# also to CI runners. Check through the raw content host that the file exists.
+# Links with a fragment are left alone, because the raw file has no anchors.
+remap = [
+    '^https://github\.com/([^/]+)/([^/]+)/blob/([^#?]+)$ https://raw.githubusercontent.com/$1/$2/$3',
+]
+
 # Sites that refuse automated requests although the page exists (403 from CI
 # runners, 200 in a browser). Check these by hand when you touch the line that
 # cites them.

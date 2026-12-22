@@ -11,7 +11,11 @@ A dated, sourced and vendor-neutral description of the field, from the view of u
 - [Gap register](gaps.md)
 - [Prior art](prior-art.md)
 
-**Exit criterion:** every landscape entry has been checked against its primary source by someone other than its author, and corrections from people outside the project have been merged.
+**Exit criterion:** every landscape entry has been checked against its primary source in a separate pass after the page was compiled, and the check is recorded in [review.md](review.md) with its date, with who or what did it, and with the sources that could not be read.
+
+**What this does not show:** the check may come from the author's side, so meeting the criterion does not mean that anyone independent has confirmed the map. Reviews by people outside the project stay open through all later stages, and the landscape says so until each entry has had one.
+
+**Change to this criterion:** at first it required a check by someone other than the author, and merged corrections from people outside the project. No outside review had been reported by 2026-12-22, and none was expected soon.
 
 **Risk:** AAIF, IETF or W3C may publish a comparable map within 6 to 12 months. That would be a good outcome. The map is the entry point of this project, not its lasting contribution, and its content should be offered upstream.
 

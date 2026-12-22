@@ -17,9 +17,13 @@ A dated, sourced and vendor-neutral description of the field, from the view of u
 
 **Change to this criterion:** at first it required a check by someone other than the author, and merged corrections from people outside the project. No outside review had been reported by 2026-12-22, and none was expected soon.
 
+**State:** met. The check of 2026-12-22 is recorded in [review.md](review.md#checks-by-the-authors-side). The map is still maintained: corrections and reviews stay welcome, and an entry is read against its source again before a profile relies on it.
+
 **Risk:** AAIF, IETF or W3C may publish a comparable map within 6 to 12 months. That would be a good outcome. The map is the entry point of this project, not its lasting contribution, and its content should be offered upstream.
 
 ## Stage 2: Profiles
+
+**State:** current stage. Work starts with the small-provider profile; no profile has been published yet.
 
 One or two conformance profiles, each composed strictly from existing specifications, each with a reference implementation and a test suite. See [profiles/README.md](../profiles/README.md).
 

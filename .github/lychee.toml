@@ -26,4 +26,6 @@ exclude = [
     '^https://www\.gatesnotes\.com/',
     '^https://[a-z0-9-]+\.substack\.com/',
     '^https://help\.shopify\.com/',
+    # Breaks off the HTTP/2 connection to CI runners; page read on 2026-12-22.
+    '^https://www\.americanexpress\.com/',
 ]

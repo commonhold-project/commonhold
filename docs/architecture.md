@@ -69,7 +69,7 @@ Three identities appear in every interaction: the person, the user agent acting 
 
 Existing specifications cover the simple case well: a named client may call one server with given scopes for one user (OAuth 2.1 as profiled by MCP), and an agent can sign its HTTP requests (Web Bot Auth). They cover the enterprise case, where both sides trust one authorisation server.
 
-The cases beyond that are open. For a person's self-chosen agent as a principal (`GAP-ID-01`) and for limits by amount or purpose in a provider-independent form (`GAP-ID-02`), specifications exist at an early stage, and no adoption of them was found. Nothing settled was found for one place to see and revoke every delegation (`GAP-ID-03`) or for a way for a small operator's agent to be recognised as legitimate (`GAP-ID-04`).
+The cases beyond that are open. A person's self-chosen agent can identify itself under several specifications, one of them with reported adoption, but each provider decides whether to accept it (`GAP-ID-01`). Limits by amount or purpose exist for single settings such as payments, not in a form common to all providers (`GAP-ID-02`). Nothing settled was found for one place to see and revoke every delegation (`GAP-ID-03`) or for a way for a small operator's agent to be recognised as legitimate (`GAP-ID-04`).
 
 ### Communication (`COM`)
 
@@ -85,7 +85,7 @@ Open points are a minimal conformance tier for providers (`GAP-COM-01`), agents 
 
 A provider describes itself in a **manifest**: who it is, which endpoints it runs, which capabilities they offer. Several manifest formats exist (A2A Agent Card, MCP Server Card, AI Catalog) next to schema.org markup on ordinary pages.
 
-What a capability *means* is less settled. schema.org has terms for services, availability, reservations and price quotes; none was found for deposits or cancellation terms, and in the commerce protocols everything beyond a fixed-price cart of physical goods is at proposal stage (`GAP-SEM-01`). There is no common classification of a capability by side effect, cost and required approval (`GAP-SEM-02`), and no way for a person's agent to broadcast a need and receive offers (`GAP-SEM-03`).
+What a capability *means* is less settled. schema.org has terms for services, availability, reservations and price quotes; none was found for deposits or cancellation terms, and in the commerce protocols appointments and quotes are at proposal stage (`GAP-SEM-01`). Side effects and required approval of a capability are declared in part and in different terms, and its cost is not (`GAP-SEM-02`). No protocol was found in which a person's agent broadcasts a need and receives offers (`GAP-SEM-03`).
 
 ### Discovery (`DISC`)
 
@@ -124,9 +124,9 @@ Open points are who runs open search and how it ranks (`GAP-DISC-01`), evidence 
 
 ### Transactions (`TXN`)
 
-A transaction needs an agreed offer, proof that the person authorised it, a payment credential with limits, settlement, and a receipt. Offer and checkout verbs for retail goods exist (UCP, ACP). Proof of authorisation exists as signed mandates (AP2). Payment credentials for agents exist inside card-network programmes that require registered agents, and as stablecoin payments over HTTP (x402) that need no registration.
+A transaction needs an agreed offer, proof that the person authorised it, a payment credential with limits, settlement, and a receipt. Offer and checkout verbs for retail goods exist (UCP, ACP). Proof of authorisation exists as signed mandates (AP2). Payment credentials for agents exist inside card-network programmes that require registered agents, and as stablecoin payments over HTTP (x402) that need no registration. A person can also hand the agent a virtual card with a limit; the card network then does not know that an agent is paying.
 
-Open points are a payment credential for a self-chosen agent (`GAP-TXN-01`), a seller endpoint that does not depend on a large platform (`GAP-TXN-02`), and rules for liability and disputes (`GAP-TXN-03`).
+Open points are a payment credential for a self-chosen agent (`GAP-TXN-01`), a mature seller endpoint that does not depend on a large platform (`GAP-TXN-02`), and rules for liability and disputes (`GAP-TXN-03`).
 
 ### Presentation (`UI`)
 
@@ -146,13 +146,13 @@ Presentation is also where consent happens. A user agent has three kinds of surf
 - an **orchestration surface**, where the agent shows its plan, asks for approval and files receipts;
 - a **direct-manipulation surface**, where the person operates rendered provider UI.
 
-The orchestration surface is largely unspecified (`GAP-UI-03`). Further open points are view state and addressable views (`GAP-UI-04`), conformance of hosts (`GAP-UI-05`) and the lack of an open reference user agent (`GAP-UI-06`).
+Parts of the orchestration surface are specified in single protocols, such as approval in AG-UI and receipts for purchases in AP2; no common form was found (`GAP-UI-03`). Further open points are view state and addressable views (`GAP-UI-04`), conformance of MCP Apps hosts (`GAP-UI-05`) and the lack of an open reference user agent (`GAP-UI-06`).
 
 ### Data and logic (`DATA`)
 
 On the provider side this layer is the "agent ORM" of the thesis. The pattern that has emerged is: declare entities once, generate typed capabilities from them, and enforce permissions in the data layer instead of trusting the model. Open-source toolkits do this for SQL databases and for GraphQL. What is not standardised is how the capability layer receives the combined identity of agent and person and maps it to row and field rules (`GAP-DATA-01`).
 
-On the person's side this layer holds memory, preferences, delegations and receipts. They must be exportable and importable between user agents (`GAP-DATA-02`). Standards for user-owned storage are still immature (`GAP-DATA-03`).
+On the person's side this layer holds memory, preferences, delegations and receipts. They must be exportable and importable between user agents; today that works mostly as copy and paste (`GAP-DATA-02`). Standards for user-owned storage are still immature (`GAP-DATA-03`).
 
 ### Security and trust (`SEC`)
 
@@ -242,13 +242,13 @@ sequenceDiagram
 
 | Step | Layer | Covered today by | Gap |
 |---|---|---|---|
-| 2–3 | `DISC` | A proposed common search interface (ARD); vendor directories | `GAP-DISC-01`, `GAP-DISC-02`, `GAP-DISC-03` |
+| 2–3 | `DISC` | A common search interface (ARD 1.0); vendor directories | `GAP-DISC-01`, `GAP-DISC-02`, `GAP-DISC-03` |
 | 4–5 | `SEM`, `ID` | Signed Agent Cards, AI Catalog, web PKI | `GAP-DISC-05` |
 | 6–7 | `COM`, `SEM` | MCP | `GAP-SEM-01`, `GAP-COM-01` |
 | 8–9 | `UI` | MCP Apps, A2UI | `GAP-UI-01`, `GAP-UI-03` |
 | 10 | `ID` | OAuth 2.1 scopes, signed mandates | `GAP-ID-01`, `GAP-ID-02` |
 | 11 | `TXN` | Card-network agent programmes, x402 | `GAP-TXN-01` |
-| 12–13 | `TXN`, `UI` | Nothing common | `GAP-UI-03` |
+| 12–13 | `TXN`, `UI` | Receipts within AP2; nothing common | `GAP-UI-03` |
 
 ### A message between two people
 
@@ -270,7 +270,7 @@ sequenceDiagram
     UA1->>A: Present the answer
 ```
 
-No specification covers this flow as such (`GAP-COM-03`). Steps 2 to 4 need agent addressing, sender accountability and admission control, which exist only as separate pieces (DKIM and DMARC, Web Bot Auth, proof of personhood). The flow also combines private data, untrusted content and an outbound channel, which is the most dangerous configuration in the threat model.
+Nothing settled covers this flow (`GAP-COM-03`). Steps 2 to 4 need agent addressing, sender accountability and admission control. An individual Internet-Draft (PACE) and a community protocol (ANP Messaging) specify them, and no use of the draft was found; otherwise they exist as separate pieces (DKIM and DMARC, Web Bot Auth, proof of personhood). The flow also combines private data, untrusted content and an outbound channel, which is the most dangerous configuration in the threat model.
 
 ## Decentralisation and the ledger question
 

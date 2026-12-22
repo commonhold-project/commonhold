@@ -6,7 +6,7 @@
 
 Commonhold is a vendor-neutral reference architecture, standards map and gap register for an internet whose human interface is a personal AI agent. It is written from the side of user-owned agents and small providers. Why it is called that is explained in [About the name](#about-the-name).
 
-Status: early draft, request for comments. Landscape data is a snapshot of **2026-12-02**.
+Status: early draft, request for comments. Landscape data is a snapshot of **2026-12-22**.
 
 ## The thesis
 

@@ -1,6 +1,6 @@
 # Reviewing the landscape
 
-The [standards landscape](landscape.md) was compiled from desk research. Stage 1 of the [roadmap](roadmap.md) ends only when every entry has been checked against its primary source by someone other than its author. This page says what such a check involves and how to report it.
+The [standards landscape](landscape.md) was compiled from desk research. The author's side has checked every entry against its primary source again, as stage 1 of the [roadmap](roadmap.md) requires. What is missing is a check by someone else. No stage waits for it, but it is the only independent confirmation the map can get. This page says what such a check involves and how to report it.
 
 Nobody is asked to review the whole page. One section, or the one entry you know best, is useful.
 
@@ -50,3 +50,11 @@ An entry counts as reviewed when someone other than the person who wrote or last
 |---|---|---|---|---|---|---|
 
 No review has been recorded yet.
+
+## Checks by the author's side
+
+These are not reviews, and they do not make an entry count as reviewed. They are listed because the exit criterion of stage 1 rests on them.
+
+| Date | Scope | Done by | Result | Could not be read |
+|---|---|---|---|---|
+| 2026-12-22 | Every entry of the landscape and of the gap register, 103 at the time | Claude, an AI model by Anthropic, the company that created MCP and Agent Skills, on behalf of the maintainer | 40 entries without a finding, 63 with at least one; corrected in [#24](https://github.com/commonhold-project/commonhold/pull/24), [#25](https://github.com/commonhold-project/commonhold/pull/25), [#26](https://github.com/commonhold-project/commonhold/pull/26), [#27](https://github.com/commonhold-project/commonhold/pull/27), [#28](https://github.com/commonhold-project/commonhold/pull/28) and [#29](https://github.com/commonhold-project/commonhold/pull/29). Seven rows added on the way were checked the same day; two of them are corrected in [#31](https://github.com/commonhold-project/commonhold/pull/31) | The texts of ITU-T F.748.93, of EMVCo's draft framework and of the member drafts at the FIDO Alliance |

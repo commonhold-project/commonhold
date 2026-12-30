@@ -202,7 +202,7 @@ The [plugin for level 2](small-provider/wordpress/level-2.md) was then built and
 - With a lock in the database around LatePoint's own check, no time was booked twice: not by eight agents at once, and not by an agent and the functions behind the form.
 - A new key costs nothing. So a limit per key does not stop false bookings, and the plugin also has a limit for all agents together and asks the provider to approve each booking.
 
-Each booking in LatePoint has an address where the customer can see it without an account. The plugin gives it as the `booking_url` of USP, but only for new customers, because the page shows what is stored about the customer. No way to fill in the booking form through its address was found in LatePoint's code, so handing over would need a change there.
+Each booking in LatePoint has an address where the customer can see it without an account. It would fit the `booking_url` of USP, but the plugin does not give it to the agent. The page shows what is stored about the customer, and nobody has proved that the email address in a booking is theirs. No way to fill in the booking form through its address was found in LatePoint's code, so handing over would need a change there.
 
 **How it could be checked.** A check of level 2 creates a real appointment, which takes a time from other customers and may send messages. It should therefore run against a copy of the website or a service that exists only for tests. USP publishes [test cases](https://github.com/wix/universal-scheduling-protocol/tree/master/tests/vectors), among them two agents that want the same place.
 

@@ -10,16 +10,23 @@
 namespace Commonhold\Level2;
 
 use Commonhold\Level0;
+use Commonhold\Level1\Problem;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Offers LatePoint if it is there.
+ * Offers LatePoint if it is there and recognises customers by their email
+ * address, which is its default. With the telephone number, a new customer could
+ * be refused because the number is known, and the agent would learn that.
  *
  * @param array|null $source A booking system that another plugin has set.
  */
 function latepoint( $source ) {
 	if ( $source || ! class_exists( 'OsOrderIntentHelper' ) || ! class_exists( 'OsCartItemModel' ) ) {
+		return $source;
+	}
+	$field = \OsAuthHelper::is_customer_auth_enabled() ? \OsAuthHelper::get_selected_customer_authentication_field_type() : \OsSettingsHelper::get_settings_value( 'default_contact_merge_behavior', 'email' );
+	if ( 'phone' === $field ) {
 		return $source;
 	}
 	return array(
@@ -34,29 +41,40 @@ add_filter( 'commonhold_level_2_source', __NAMESPACE__ . '\latepoint' );
  * Makes a booking the way LatePoint's own form does. It checks once more
  * whether the time is free, makes the order and tells staff and customer.
  *
+ * Nobody has proved that the email address is theirs. So the answer must not
+ * show whether it belongs to an earlier customer, and it has no link to the
+ * customer's page, which shows whatever LatePoint knows, now and later.
+ *
  * @param string $service The identifier of the service, such as service-1.
  * @param array  $free    A free time from level 1.
  * @param array  $buyer   The person.
  * @param string $notes   What staff should read.
  * @param bool   $approve Whether the business still has to approve it.
- * @return array{number: int, url: string}|null Null if the time is not free.
+ * @return int|null The number of the booking, or null if the time is not free.
+ * @throws Problem If LatePoint needs something else about the person.
  */
-function latepoint_book( string $service, array $free, array $buyer, string $notes, bool $approve ): ?array {
+function latepoint_book( string $service, array $free, array $buyer, string $notes, bool $approve ): ?int {
+	$person             = new \OsCustomerModel();
+	$person->first_name = $buyer['first_name'];
+	$person->last_name  = $buyer['last_name'];
+	$person->phone      = $buyer['phone_number'] ?? '';
+	// Everybody has to meet the rules for new customers, tried with an address that nobody has.
+	$person->email = bin2hex( random_bytes( 16 ) ) . '@example.org';
+	if ( ! $person->validate() ) {
+		throw new Problem( 'validation_error: the booking system needs more about the person, such as a telephone number.' );
+	}
+
 	$model    = new \OsCustomerModel();
 	$customer = $model->where( array( 'email' => $buyer['email'] ) )->set_limit( 1 )->get_results_as_models();
-	$is_new   = ! $customer;
-	if ( $is_new ) {
-		$customer             = new \OsCustomerModel();
-		$customer->first_name = $buyer['first_name'];
-		$customer->last_name  = $buyer['last_name'];
-		$customer->email      = $buyer['email'];
-		$customer->phone      = $buyer['phone_number'] ?? '';
+	if ( ! $customer ) {
+		$customer        = $person;
+		$customer->email = $buyer['email'];
 		if ( ! $customer->save() ) {
-			throw new \Commonhold\Level1\Problem( 'validation_error: the booking system did not accept the person. It may need a telephone number.' );
+			throw new Problem( 'server_error: the booking system could not store the person.' );
 		}
 		do_action( 'latepoint_customer_created', $customer );
 	} else {
-		// Nobody has proved to be this customer, so what LatePoint knows is not changed.
+		// What LatePoint knows about this customer is not changed.
 		$notes .= ' [Given for this booking: ' . $buyer['first_name'] . ' ' . $buyer['last_name'] . ', ' . ( $buyer['phone_number'] ?? 'no telephone number' ) . ']';
 	}
 
@@ -120,12 +138,7 @@ function latepoint_book( string $service, array $free, array $buyer, string $not
 	if ( ! $booking || ! $booking->id ) {
 		return null;
 	}
-	return array(
-		'number' => (int) $booking->id,
-		// The page shows what LatePoint knows about the customer. Whoever only knows
-		// the email address of an earlier customer must not see that.
-		'url'    => $is_new ? $booking->manage_by_key_url( 'customer' ) : '',
-	);
+	return (int) $booking->id;
 }
 
 /**

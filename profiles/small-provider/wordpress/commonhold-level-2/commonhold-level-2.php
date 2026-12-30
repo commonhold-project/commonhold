@@ -80,7 +80,7 @@ function missing(): array {
 		$missing[] = __( 'the PHP extension sodium', 'commonhold-level-2' );
 	}
 	if ( ! source() ) {
-		$missing[] = __( 'a booking plugin that can take bookings, such as LatePoint', 'commonhold-level-2' );
+		$missing[] = __( 'a booking plugin that can take bookings, such as LatePoint. LatePoint has to recognise customers by their email address', 'commonhold-level-2' );
 	}
 	return $missing;
 }
@@ -386,7 +386,7 @@ function book( string $agent, array $input, array $buyer, string $notes ): array
 	if ( ! $service || ! $public ) {
 		throw new Problem( 'service_not_found: there is no service with this identifier. usp_services_list has them all.' );
 	}
-	check_order( $input, $public );
+	check_order( $input, $public, $service['payment'] );
 	/**
 	 * Filters how many bookings that are not over one key may have, and how many
 	 * all agents together may make in an hour.
@@ -405,16 +405,16 @@ function book( string $agent, array $input, array $buyer, string $notes ): array
 
 	$profile = $input['_meta']['usp']['profile'];
 	$approve = 'manual' === $public['policies']['confirmation_mode'];
-	$made    = source()['book']( $service['id'], $free, $buyer, trim( $notes . ' [Booked by an agent, which gives this address for itself: ' . $profile . ']' ), $approve );
-	if ( ! $made ) {
+	$number  = source()['book']( $service['id'], $free, $buyer, trim( $notes . ' [Booked by an agent, which gives this address for itself: ' . $profile . ']' ), $approve );
+	if ( ! $number ) {
 		throw new Problem( 'slot_unavailable: this time is not free any more. usp_availability_query has the free times.' );
 	}
 	$slot       = Level1\slot( $service, $free, $zone );
 	$end        = ( new \DateTimeImmutable( $slot['end'] ) )->getTimestamp();
 	$credential = 'bsc_' . base64( random_bytes( 32 ) );
 	$record     = array(
-		'id'           => 'booking-' . $made['number'],
-		'number'       => $made['number'],
+		'id'           => 'booking-' . $number,
+		'number'       => $number,
 		'agent'        => $agent,
 		'credential'   => hash( 'sha256', $credential ),
 		'until'        => $end,
@@ -423,7 +423,6 @@ function book( string $agent, array $input, array $buyer, string $notes ): array
 		'price'        => array_intersect_key( $public['pricing'], array( 'amount' => 0, 'currency' => 0 ) ),
 		'buyer'        => $buyer,
 		'notes'        => $notes,
-		'url'          => $made['url'],
 		'mode'         => $approve ? 'manual' : 'auto',
 		'created'      => time(),
 		'decide'       => min( time() + HOURS_TO_SAY * HOUR_IN_SECONDS, ( new \DateTimeImmutable( $slot['start'] ) )->getTimestamp() ),

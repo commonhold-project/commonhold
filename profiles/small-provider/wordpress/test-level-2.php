@@ -130,15 +130,17 @@ foreach (
 	array(
 		array( 'first_name' => 'Win at evil.example' ), array( 'first_name' => 'https://x' ), array( 'first_name' => '<b>x</b>' ), array( 'first_name' => '' ), array( 'last_name' => null ), array( 'last_name' => "a\nb" ), array( 'last_name' => str_repeat( 'a', 61 ) ),
 		array( 'email' => 'dora' ), array( 'email' => "a@b.example\nBcc: c@d.example" ), array( 'email' => array( 'a@b.example' ) ), array( 'phone_number' => 'call me' ),
+		array( 'email' => '"<script>alert(1)</script>"@b.example' ), array( 'email' => '"a b"@b.example' ),
 	) as $wrong
 ) {
 	$same( 'validation_error', $code( static function () use ( $dora, $wrong ) { buyer( $wrong + $dora ); } ), 'person ' . json_encode( $wrong ) );
 }
 $same( 'validation_error', $code( static function () { buyer( 'Dora' ); } ), 'person that is a text' );
 $same( 'a b c', plain( "a\n<script>b</script>\tc", 20 ), 'plain text' );
+$same( 'a x b 3', plain( 'a {{x}} b > 3', 20 ), 'text without brackets' );
 $same( 'validation_error', $code( static function () { plain( str_repeat( 'a', 21 ), 20 ); } ), 'text too long' );
 $same( 'https://agent.example/p.json', agent_address( 'https://agent.example/p.json' ), 'address of an agent' );
-foreach ( array( null, 'http://agent.example/', 'https://a b/', 'https://u:p@agent.example/', "https://agent.example/\n", 'https://agent.example/<b>é' ) as $wrong ) {
+foreach ( array( null, 'http://agent.example/', 'https://a b/', 'https://u:p@agent.example/', "https://agent.example/\n", 'https://agent.example/<b>é', 'https://agent.example/<script>alert(1)</script>', 'https://agent.example/"onload=x', "https://agent.example/'x", 'https://agent.example/{{x}}' ) as $wrong ) {
 	$same( 'invalid_profile_url', $code( static function () use ( $wrong ) { agent_address( $wrong ); } ), 'address ' . json_encode( $wrong ) );
 }
 
@@ -146,14 +148,15 @@ $raw = array(
 	'id' => 'service-1', 'name' => 'Haircut', 'description' => '', 'minutes' => 45, 'price' => '32.50', 'currency' => 'EUR', 'payment' => 'at_service', 'approval' => true,
 	'cancel' => array( 'allowed' => true, 'until' => 'PT24H' ), 'move' => array( 'allowed' => false, 'until' => '' ), 'channel' => 'at_business_location',
 );
-$ask = static function ( array $input, array $service = array() ) use ( $code ): string {
+$ask = static function ( array $input, array $service = array(), string $payment = 'at_service' ) use ( $code ): string {
 	$service += array( 'channel' => array( 'type' => 'at_business_location' ), 'policies' => array( 'payment_timing' => 'at_service' ) );
-	return $code( static function () use ( $input, $service ) { check_order( $input, $service ); } );
+	return $code( static function () use ( $input, $service, $payment ) { check_order( $input, $service, $payment ); } );
 };
 $same( 'none', $ask( array( 'party_size' => 1 ) ), 'order' );
 $same( 'capacity_exceeded', $ask( array( 'party_size' => 2 ) ), 'two people' );
 $same( 'validation_error', $ask( array( 'recipient' => array() ) ), 'for another person' );
 $same( 'validation_error', $ask( array(), array( 'policies' => array( 'payment_timing' => 'at_booking' ) ) ), 'paid when booked' );
+$same( 'validation_error', $ask( array(), array(), 'at_booking' ), 'paid when booked, but the price is not known' );
 $same( 'validation_error', $ask( array(), array( 'channel' => array( 'type' => 'at_buyer_location' ) ) ), 'at the home of the person' );
 
 $zone   = new \DateTimeZone( 'Europe/Berlin' );
@@ -177,13 +180,13 @@ foreach ( array( null, array(), 'x', 'service-1-20270231T1030-staff-1', 'service
 $same( array(), $asked, 'impossible days are not looked up' );
 
 $record = array(
-	'id' => 'booking-7', 'number' => 7, 'service_id' => 'service-1', 'service_name' => 'Haircut', 'price' => array( 'amount' => 3250, 'currency' => 'EUR' ), 'buyer' => $dora, 'notes' => '', 'url' => 'https://salon.example/b',
+	'id' => 'booking-7', 'number' => 7, 'service_id' => 'service-1', 'service_name' => 'Haircut', 'price' => array( 'amount' => 3250, 'currency' => 'EUR' ), 'buyer' => $dora, 'notes' => '',
 	'mode' => 'manual', 'created' => $now, 'decide' => $now + 100,
 );
 $state  = array( 'status' => 'pending', 'day' => '2027-01-05', 'minute' => 630, 'minutes' => 45, 'staff' => 'staff-1', 'location' => array(), 'updated' => 0 );
 $made   = booking( $record, $state, $zone );
 $same( array( 'service-1-20270105T1030-staff-1', '2027-01-05T10:30:00+01:00', '2027-01-05T11:15:00+01:00' ), array( $made['slot']['id'], $made['slot']['start'], $made['slot']['end'] ), 'slot of a booking' );
-$same( array( 'pending', 'manual', 'https://salon.example/b', false ), array( $made['status'], $made['confirmation_mode'], $made['booking_url'], isset( $made['notes'] ) ), 'booking' );
+$same( array( 'pending', 'manual', false, false ), array( $made['status'], $made['confirmation_mode'], isset( $made['booking_url'] ), isset( $made['notes'] ) ), 'booking' );
 $same( array( 'status' => 'not_required', 'timing' => 'at_service', 'amount_due' => 0, 'amount' => 3250, 'currency' => 'EUR' ), $made['payment'], 'payment' );
 $same( gmdate( DATE_RFC3339, $now + 100 ), $made['expires_at'], 'end of a request' );
 $made = booking( array( 'ended' => 'buyer' ) + $record, array( 'status' => 'canceled' ) + $state, $zone );

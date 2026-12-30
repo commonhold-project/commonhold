@@ -8,7 +8,7 @@ A third plugin, for the second step of [level 2 in outline](../../README.md#leve
 
 It needs what [level 1](level-1.md#use) needs, with version 0.2.0 or later of the plugin for level 1.
 
-1. Set up level 1.
+1. Set up level 1. LatePoint has to recognise customers by their email address, which is its default, and not by their telephone number.
 2. Copy the folder [`commonhold-level-2`](commonhold-level-2/) to `wp-content/plugins/` and activate the plugin.
 3. Tick the first box under **Settings → Bookings by agents**. The second box, that every booking needs approval, is ticked already.
 
@@ -34,9 +34,9 @@ The key shows that two requests come from the same agent. It does not show who t
 - **Approval.** A booking waits until the provider approves it. The time is kept free until then, in LatePoint's own form too. After 48 hours without an answer, or when the appointment begins, the booking is cancelled.
 - **Limits.** One key can have three bookings that are not over, and all agents together can make ten an hour. The filter `commonhold_level_2_limits` changes this.
 - **Repeated requests.** With the same `idempotency_key` an agent gets the same answer again and no second booking. A proof works only once.
-- **Earlier customers.** Whoever gives the email address of an earlier customer learns nothing about them and changes nothing. The provider sees in the comment of the order which name was given.
+- **Earlier customers.** The answer to a booking is the same whether or not the email address belongs to an earlier customer, and what LatePoint knows about them is not changed. The provider sees in the comment of the order which name was given.
 - **Comment.** The comment also says that an agent booked, and which address it gave for itself.
-- **Refusals.** It refuses services that have to be paid when they are booked, services at the customer's home, and bookings for several people.
+- **Refusals.** It refuses every service as long as LatePoint accepts only online payment, services at the customer's home, and bookings for several people.
 
 It stores the name, email address and telephone number of the person with the booking until a month after the appointment, and the answer to a booking, with the credential, for 25 hours. Uninstalling it removes this. The bookings stay in LatePoint.
 
@@ -44,6 +44,7 @@ It stores the name, email address and telephone number of the person with the bo
 
 - **Prevent false bookings.** An agent can make a new key at any time. Approval and the limits only make the damage smaller. One caller can also use up the limit for everybody.
 - **Check the email address.** LatePoint may send messages to whatever address is given.
+- **Give the agent a link to manage the booking.** LatePoint has a page for this, but it also shows what is stored about the customer. The provider can let LatePoint send the link to the customer.
 - **Make sure that the person agreed.** The description of the tool asks the agent to show service, time, price and rules first. Nothing checks that it did.
 - **The whole of USP.** Moving and changing a booking, reserving a time and online payment are missing. An implementation that offers only part of the tools does not conform to USP as a whole.
 - **Fetch the agent's profile.** USP says that a business does so. The plugin only checks that the address starts with `https://` and stays the same for a key, because the content proves nothing about the caller.
@@ -62,6 +63,7 @@ On 2026-12-30 the plugin was run by hand in WordPress 7.2 with PHP 8.3, MariaDB 
 - USP has 11 test cases for proofs, read at commit `c941ac7`. Ten gave the expected result without WordPress. The other one, a proof that is sent twice, needs the database; it was tried on the website with a proof made for the test.
 - Booking, looking up and cancelling worked without an account. The answers and the file matched the schemas of USP.
 - Refused were: another key with a stolen credential, a credential without a proof, a repeated or old proof, one for another website, and arguments that were changed after signing.
+- A new and an earlier customer got the same answer, also when LatePoint requires a telephone number and none was given. How long the answers take was not compared.
 - Eight agents asked for the same time at the same moment, six times. There was always one booking.
 - An agent and the functions behind LatePoint's form booked the same time at the same moment, ten times. There was always one booking.
 - For comparison, the functions behind LatePoint's form booked against each other, ten times. With the plugin switched off, both bookings were accepted every time. They were called directly and not through the form in a browser.

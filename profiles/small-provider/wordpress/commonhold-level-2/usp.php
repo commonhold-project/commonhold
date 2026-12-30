@@ -65,13 +65,14 @@ function outcome( Problem $problem ): array {
 
 /**
  * The address that an agent gives for itself. It says nothing about who the
- * agent is, so it is only read and never fetched.
+ * agent is, so it is only read and never fetched. Staff see it, so it may only
+ * have characters that belong in an address (RFC 3986).
  *
  * @param mixed $address The address.
  * @throws Problem If it is not an address with https.
  */
 function agent_address( $address ): string {
-	if ( ! is_string( $address ) || strlen( $address ) > 300 || ! preg_match( '@^https://[a-z0-9.-]+(?::\d+)?(?:/[\x21-\x7e]*)?$@iD', $address ) || ! filter_var( $address, FILTER_VALIDATE_URL ) ) {
+	if ( ! is_string( $address ) || strlen( $address ) > 300 || ! preg_match( '@^https://[a-z0-9.-]+(?::\d+)?(?:/[a-z0-9._~:/?#\[\]\@!$&()*+,;=%-]*)?$@iD', $address ) || ! filter_var( $address, FILTER_VALIDATE_URL ) ) {
 		throw new Problem( 'invalid_profile_url: _meta.usp.profile has to be the https address of your profile.' );
 	}
 	return $address;
@@ -96,7 +97,8 @@ function buyer( $person ): array {
 		$result[ $field ] = $value;
 	}
 	$email = is_string( $person['email'] ?? null ) ? $person['email'] : '';
-	if ( strlen( $email ) > 100 || ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
+	// The filter alone also accepts "<b>"@example.org with the quotation marks.
+	if ( strlen( $email ) > 100 || ! preg_match( '/^[a-z0-9._%+-]+@[a-z0-9.-]+$/iD', $email ) || ! filter_var( $email, FILTER_VALIDATE_EMAIL ) ) {
 		throw new Problem( 'validation_error: buyer.email is missing or is not an email address.' );
 	}
 	$result['email'] = $email;
@@ -110,7 +112,8 @@ function buyer( $person ): array {
 }
 
 /**
- * Text of a person without markup and line breaks.
+ * Text of a person without markup, line breaks and the brackets that booking
+ * systems use for placeholders in their messages.
  *
  * @param mixed $text   What was sent.
  * @param int   $length The longest that is allowed.
@@ -120,7 +123,7 @@ function plain( $text, int $length ): string {
 	if ( null === $text ) {
 		return '';
 	}
-	$clean = is_string( $text ) ? preg_replace( '/[\p{C}\s]+/u', ' ', strip_tags( $text ) ) : null;
+	$clean = is_string( $text ) ? preg_replace( '/[\p{C}\s]+/u', ' ', str_replace( array( '<', '>', '{', '}' ), '', strip_tags( $text ) ) ) : null;
 	if ( null === $clean || strlen( $clean ) > $length ) {
 		throw new Problem( 'validation_error: a text is longer than ' . $length . ' bytes, or not a text.' );
 	}
@@ -130,11 +133,13 @@ function plain( $text, int $length ): string {
 /**
  * Refuses what this endpoint cannot do, rather than leaving it out silently.
  *
- * @param array $input   What was sent.
- * @param array $service The service in the terms of USP.
+ * @param array  $input   What was sent.
+ * @param array  $service The service in the terms of USP.
+ * @param string $payment What the booking system says about paying. Level 1 names
+ *                        no payment in advance when it does not know the price.
  * @throws Problem If the service or a wish is not possible.
  */
-function check_order( array $input, array $service ): void {
+function check_order( array $input, array $service, string $payment ): void {
 	if ( 1 !== ( $input['party_size'] ?? 1 ) ) {
 		throw new Problem( 'capacity_exceeded: an appointment is for one person.' );
 	}
@@ -143,7 +148,7 @@ function check_order( array $input, array $service ): void {
 			throw new Problem( 'validation_error: ' . $field . ' is not supported here. Leave it out, or write it in notes.' );
 		}
 	}
-	if ( 'at_service' !== $service['policies']['payment_timing'] ) {
+	if ( 'at_service' !== $payment || 'at_service' !== $service['policies']['payment_timing'] ) {
 		throw new Problem( 'validation_error: this service has to be paid when it is booked. That is only possible on the website of the business.' );
 	}
 	if ( 'at_business_location' !== $service['channel']['type'] ) {
@@ -204,10 +209,8 @@ function booking( array $record, array $state, \DateTimeZone $zone ): array {
 			$result[ $part ] = $slot[ $part ];
 		}
 	}
-	foreach ( array( 'notes' => 'notes', 'url' => 'booking_url' ) as $from => $to ) {
-		if ( '' !== $record[ $from ] ) {
-			$result[ $to ] = $record[ $from ];
-		}
+	if ( '' !== $record['notes'] ) {
+		$result['notes'] = $record['notes'];
 	}
 	if ( isset( $record['price']['amount'] ) ) {
 		$result['payment'] += array( 'amount' => $record['price']['amount'], 'currency' => $record['price']['currency'] );

@@ -1,6 +1,6 @@
 # Tools for level 0
 
-Two programs for level 0 of the [small-provider profile](../README.md#level-0-in-outline). `generate.py` writes the files from an existing website, `check.py` checks them. The profile is an outline, so the fields are a proposal and can change.
+Two programs for level 0 of the [small-provider profile](../README.md#level-0-in-outline). `generate.py` writes the files from an existing website, `check.py` checks them. For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead. The profile is an outline, so the fields are a proposal and can change.
 
 Both need Python 3.11 or later and nothing else. They read public HTTPS addresses only, at most 40 documents, use no proxy and stop after two minutes. Addresses with `salon.example` are placeholders; `--dir example` runs a program on the [example](example/) in this folder.
 
@@ -17,7 +17,7 @@ The program reads the home page and up to seven pages that it links to, contact 
 2. **What only the text says is a suggestion.** It goes into `answers.json`, together with empty fields for what was not found. A person confirms, corrects and completes it, and the second run uses it. The file is written in schema.org terms too, and an existing one is never overwritten. [`example-answers.json`](example-answers.json) belongs to the example.
 3. **The result is checked** as if it were already on the website, with the same requirements as below.
 
-The street is left out, because it can be a private home. A provider who wants it adds it to the answers. `updatedAt` changes only when the description does. `--inline` puts the description into the catalogue, for websites where one file is easier to place than two. `--query` sets the `representativeQueries`; without it they are made from the names of the offers and the town.
+The street is left out, because it can be a private home. A provider who wants it adds it to the answers. `updatedAt` changes only when the description or the entry does. `--inline` puts the description into the catalogue, for websites where one file is easier to place than two. `--query` sets the `representativeQueries`; without it they are made from the names of the offers and the town.
 
 It does not sign anything and does not read Microdata or RDFa. It does not read hours from text and only says that the website seems to state them. It does not take over a `Person`, because websites mark the authors of their pages that way; a freelancer gives the type in the answers.
 

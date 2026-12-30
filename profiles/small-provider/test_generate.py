@@ -105,7 +105,7 @@ class Generate(unittest.TestCase):
         self.assertFalse(self.generate(Pages(website())))
         self.assertEqual((self.folder / "answers.json").read_text("utf-8"), "mine")
 
-    def test_updated_only_when_the_description_changed(self):
+    def test_updated_only_when_the_entry_changed(self):
         updated = lambda: self.written(".well-known/ai-catalog.json")["entries"][0]["updatedAt"]
         for inline in (False, True):
             with self.subTest(inline=inline):
@@ -113,6 +113,9 @@ class Generate(unittest.TestCase):
                 first = updated()
                 self.generate(Pages(website(SALON)), inline=inline, now=NOW + timedelta(days=1))
                 self.assertEqual(updated(), first)
+                self.generate(Pages(website(SALON)), inline=inline, now=NOW + timedelta(days=1), queries=QUERIES)
+                self.assertNotEqual(updated(), first)
+                first = updated()
                 self.generate(Pages(website({**SALON, "telephone": "+49 30 7654321"})), inline=inline, now=NOW + timedelta(days=2))
                 self.assertNotEqual(updated(), first)
 

@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.4, draft, 2026-12-30. [Changes](#changes)
+Version 0.5, draft, 2026-12-30. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Every implementation so far comes from this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -112,7 +112,7 @@ It takes POST requests and has to answer three methods: `server/discover`, `tool
 | `reading-only` | Must | These four tools have the annotation `readOnlyHint` with the value `true`. | Profile |
 | `other-tools` | Should | Any other tool has this annotation as well. Booking belongs to level 2. | Profile |
 | `origin` | Should | A request with the header `Origin` of another website is refused with the status 403. MCP requires this for invalid origins and does not say which those are. Requests without the header are answered: agents outside a browser send none. | MCP |
-| `earlier-clients` | Should | Clients with the revision 2025-11-25 can ask without a login too: the endpoint answers `initialize`, takes the message `notifications/initialized` and then answers `tools/call`. A session is optional. This is only needed until the assistants have moved on. | Profile |
+| `earlier-clients` | Should | Clients with the revision 2025-11-25 can ask without a login too: the endpoint answers `initialize`, takes the message `notifications/initialized` and then answers `tools/call`. A session is optional. A question without the header `MCP-Protocol-Version` is answered as well: MCP allows to take it for one of an earlier client, and an assistant that was tried took the refusal for a login. This is only needed until the assistants have moved on. | Profile |
 
 ### The answers
 
@@ -255,6 +255,7 @@ The check of level 2 makes real bookings and cancels them. Run it on a test webs
 - **Give each entry an `identifier` of its own.**
 - **Limit the number of requests to the endpoint**, for example to 120 a minute, and refuse more with the status 429. Without a login it is the only brake, and MCP requires one. The check of level 1 asks at most 60 questions, that of level 2 at most 90.
 - **Give no names of staff**, and nothing about customers. If two people are free at the same time, USP asks for one free time for each. Tell them apart by a number.
+- **Put the free times of a week on one page if you can.** Two models that were [tried](README.md#first-results) did not read the second page and did not say that there was one.
 - **Do not call a service free because its price is not known.** Use the model `variable` and leave out `amount`. USP then expects the price at each free time; if it is only agreed on site, there is none to give.
 - **Say in the description of `usp_availability_query` how to book**, for example by telephone, if the provider stays on level 1.
 - **Give closed days** such as holidays in the description too, not only the usual week.
@@ -295,6 +296,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.5, 2026-12-30.** After a [trial with an assistant](README.md#first-results), `earlier-clients` on level 1 includes requests without the header `MCP-Protocol-Version`. Not meeting it still gives a warning and no error.
 - **0.4, 2026-12-30.** Level 2 says more about refusals, repeated requests, the inputs and the proof. The check also tries a repeated cancellation, an `idempotency_key` of another agent, a proof without the credential, a proof with the private key or an unknown claim, and the `confirmation_mode` of level 1.
 - **0.3, 2026-12-30.** Level 2 is new: booking, looking up and cancelling an appointment that is paid on site. Levels 0 and 1 ask for the same as before.
 - **0.2, 2026-12-30.** Level 1 names the inputs and answers of the tools, the pages of MCP and the values of the Server Card. Hours without `opens` and `closes` mean closed, and single days can be given by date. An entry with both `data` and `url` is an error, as AI Catalog says. Everything else that changed is an explanation.

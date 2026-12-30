@@ -20,7 +20,7 @@ Rules for every profile in this project:
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
 
-**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.4, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.5, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
@@ -135,7 +135,7 @@ UCP is setting up a [council for local services](https://github.com/Universal-Co
 
 USP requires more about a service than level 0 holds: how long it takes, where it is provided, and the rules for cancelling, rescheduling, confirming and paying. LatePoint has all of these except the place.
 
-The adapter refuses requests in the earlier revision 2025-11-25 without a login, because it ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. A session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) in that revision, so the plugin answers these requests itself and stores nothing. The official MCP client for Python could then ask without a login. No assistant has been tried.
+The adapter refuses requests in the earlier revision 2025-11-25 without a login, because it ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. A session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) in that revision, so the plugin answers these requests itself and stores nothing. The official MCP client for Python could then ask without a login. Claude Code 2.1.358 asked in the newer revision and without a session. It [answered questions about services and free times correctly](small-provider/README.md#first-results). Other assistants have not been tried.
 
 **How it is checked.** A [program](small-provider/README.md#checking-level-1) finds the endpoint through the catalogue, asks the four questions and checks the answers. The [draft of the profile](small-provider/profile.md#level-1) lists what it asks for.
 
@@ -143,7 +143,7 @@ The adapter refuses requests in the earlier revision 2025-11-25 without a login,
 
 1. *Is USP settled enough to build on?* It is a draft by one company, and the council may change it (`GAP-SEM-01`). For stock and for the price of a certain job, no candidate has been examined yet.
 2. *Does a provider have to show every free time?* Small providers may not want to. An [open proposal in UCP](https://github.com/Universal-Commerce-Protocol/ucp/issues/1034) suggests a few recommended times and a yes or no to a time the customer asks for.
-3. *How is the endpoint found?* USP expects a file of its own at `/.well-known/usp`, or an entry in the one of UCP. Level 0 uses the AI Catalog. A provider should not have to maintain both by hand.
+3. *How is the endpoint found?* USP expects a file of its own at `/.well-known/usp`, or an entry in the one of UCP. Level 0 uses the AI Catalog. A provider should not have to maintain both by hand. When an assistant got only the address of a website, it found the endpoint in [seven of twelve attempts](small-provider/README.md#first-results), mostly through the link to the catalogue in the home page.
 4. *What about providers without such a booking system?* Free times computed from opening hours alone would be wrong. Whether an ordinary calendar can be the source has not been examined.
 5. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
 6. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).

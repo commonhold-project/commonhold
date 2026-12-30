@@ -4,7 +4,7 @@ A plugin for level 0 of the [small-provider profile](../profile.md#level-0). The
 
 It is a version for trying out. It is not in the WordPress plugin directory.
 
-A second plugin lets agents ask for free appointments: [level 1 for WordPress](level-1.md).
+A second plugin lets agents ask for free appointments: [level 1 for WordPress](level-1.md). A third one, only for test websites, lets them book: [level 2 for WordPress](level-2.md).
 
 ## Use
 

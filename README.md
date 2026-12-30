@@ -39,7 +39,7 @@ Sources for each statement are in [docs/landscape.md](docs/landscape.md) and [do
 | [Standards landscape](docs/landscape.md): which specification covers which layer, with status, governance and reported adoption | Draft, dated snapshot |
 | [Gap register](docs/gaps.md): what no specification covers, with evidence and who has scoped it out | Draft |
 | [Profiles](profiles/README.md): conformance profiles composed only from existing specifications, for small providers and for user-owned agents | In preparation; [first draft](profiles/small-provider/profile.md) for small providers |
-| Reference implementations and conformance tests for each profile | Started with a [generator, a check](profiles/small-provider/README.md) and a [WordPress plugin](profiles/small-provider/wordpress/README.md) for level 0 of the small-provider profile, and a [second plugin](profiles/small-provider/wordpress/level-1.md) and a [check](profiles/small-provider/README.md#checking-level-1) for level 1 |
+| Reference implementations and conformance tests for each profile | Started with a [generator, a check](profiles/small-provider/README.md) and a [WordPress plugin](profiles/small-provider/wordpress/README.md) for level 0 of the small-provider profile, and a [second plugin](profiles/small-provider/wordpress/level-1.md) and a [check](profiles/small-provider/README.md#checking-level-1) for level 1. A [third plugin](profiles/small-provider/wordpress/level-2.md) tries out a part of level 2 |
 
 ## What this project does not do
 

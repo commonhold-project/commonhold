@@ -132,6 +132,30 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 5. *Who acts on such an entry?* Registries list it. Whether any agent answers a person with it is not known.
 6. *In which languages does a provider write `representativeQueries`?* The two queries above suggest that it matters, but they are not a test.
 
+### Level 1 in outline
+
+Everything in this section was read, and the example tried, on 2026-12-30.
+
+**What it adds.** Level 0 answers who a provider is, where, when it is open and what it charges. Level 1 is for answers that change often or depend on the question: free appointments, stock, the price of a certain job. A provider without such data does not need it.
+
+**The endpoint.** The candidate is MCP over HTTP in its [revision 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http), with tools that only read and need no login. This revision has no sessions, and each request can be answered with a single JSON document. The server has to answer three methods: `server/discover`, `tools/list` and `tools/call`.
+
+A2A is the other candidate in the table above. An MCP tool declares the input it expects as a schema. A skill in an A2A Agent Card has a description and examples, but [no such schema](https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto). A caller then has to write in plain language, and to understand that a provider would in practice run a language model, which no level may require. This is an inference, not a statement of the A2A project.
+
+**The entry.** The catalogue of level 0 gets a second entry of type `application/mcp-server-card+json`. It points to a [Server Card](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md), which says where the endpoint is. The card does not list the tools. Server Cards are [listed as beta](https://modelcontextprotocol.io/extensions/overview).
+
+**What was tried.** WordPress 7.2 with the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) 0.7.4 and two small read-only functions: describe the business, and say whether it is open at a given time. Both answered without a login to requests in revision 2026-07-28. No server had to be written.
+
+Requests in the earlier revision 2025-11-25 were refused without a login, because the adapter ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. So at present this set-up is correct but out of reach for the assistants that most people use.
+
+**Open questions:**
+
+1. *Which questions does level 1 answer?* Free appointments are the most useful one for services. No common name or schema for such a tool was found, so an agent would meet a different one at every provider. Terms from schema.org could be used for the answer (`GAP-SEM-01`).
+2. *Where does the answer come from?* Usually from a booking system that the provider already has. Some booking plugins for WordPress offer functions to agents, but the descriptions read so far are about the owner's own assistant and not about a customer's.
+3. *Are earlier revisions of MCP supported?* Without them the assistants named above cannot ask. In revision 2025-11-25 a session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management), so an endpoint could answer both revisions without storing anything. This has not been tried.
+4. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
+5. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
+
 ## User-owned agent
 
 **For:** developers of personal agents that a person chooses themselves, whether self-hosted or hosted.

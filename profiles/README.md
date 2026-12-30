@@ -26,7 +26,7 @@ Rules for every profile in this project:
 |---|---|---|---|
 | 0 · Described | Static, signed manifest files on its own domain. No server logic. | AI Catalog with the discovery terms of ARD, a schema.org description, `did:web` signatures | `GAP-COM-01`, `GAP-DISC-02` |
 | 1 · Queryable | One stateless endpoint with read-only capabilities and no login. | MCP (stateless HTTP) with an MCP Server Card, or A2A with an Agent Card; capability classes | `GAP-COM-01`, `GAP-SEM-02` |
-| 2 · Transactional | Authenticated capabilities, offers, receipts and optional presentation. | OAuth 2.1 as profiled by MCP, UCP where it fits, MCP Apps or A2UI | `GAP-SEM-01`, `GAP-TXN-02`, `GAP-UI-01` |
+| 2 · Transactional | Authenticated capabilities, offers, receipts and optional presentation. | USP for appointments, UCP where it fits; the proofs of identity that USP names, or OAuth 2.1 as profiled by MCP; MCP Apps or A2UI | `GAP-ID-01`, `GAP-SEM-01`, `GAP-TXN-02`, `GAP-UI-01`, `GAP-UI-03` |
 
 Design constraints:
 
@@ -147,6 +147,68 @@ The adapter refuses requests in the earlier revision 2025-11-25 without a login,
 4. *What about providers without such a booking system?* Free times computed from opening hours alone would be wrong. Whether an ordinary calendar can be the source has not been examined.
 5. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
 6. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
+
+### Level 2 in outline
+
+Everything in this section was read, and the booking plugin tried, on 2026-12-30. Nothing of level 2 has been built yet, and the [draft of the profile](small-provider/profile.md) does not cover it.
+
+**What it adds.** Level 1 says which times are free. Level 2 lets an agent take one of them for a person, and later look up, move or cancel the booking. This outline is about appointments. The sale of goods has not been examined for it.
+
+**Three steps.** A provider can stop after each of them.
+
+| Step | What the agent does | What the person does | Candidate |
+|---|---|---|---|
+| Hand over | Opens the provider's own booking page with the service and the time filled in | Books, and pays if needed, on that page | [Permalinks of UCP](https://github.com/Universal-Commerce-Protocol/ucp/blob/main/docs/specification/permalink.md) |
+| Book, pay on site | Books, moves and cancels | Agrees, and pays at the appointment | Booking tools of USP |
+| Book, pay online | Books, and passes on the address of the payment page | Pays on the provider's page | The same, with a payment action |
+
+Handing over is the smallest step: the agent needs no proof of who it is, and payment and legal information stay on the provider's page. It cannot be required yet. Permalinks fill in a cart or a checkout, and their use for appointments is an [open proposal](https://github.com/Universal-Commerce-Protocol/ucp/issues/1037) from 2026-11-04 without an answer so far.
+
+The proposal for this profile is therefore to start with the second step, and to add the first when a specification that covers appointments is released.
+
+**Who is asking.** USP requires proof of who is asking for every booking. Section 10.1.6 of its [specification](https://github.com/wix/universal-scheduling-protocol/blob/master/specification.md) names agents of a single person as the reason. These are the ways that matter here:
+
+| Way | What the agent needs | What the provider needs |
+|---|---|---|
+| Signed requests ([RFC 9421](https://www.rfc-editor.org/rfc/rfc9421)), the default that USP recommends | A public file with its own key | To fetch the file and check the signature |
+| Proof of a key that the agent makes itself (`platform_key_pop`) | The key, and a public file that all copies of the same agent can share | To check the proof and remember the key |
+| Credential for one booking | One of the two proofs above to book; it then gets the credential with the booking | To issue it, and to accept it for changes to this booking |
+| OAuth, as in the [authorization of MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) | A login by the person in the browser | An authorisation server, and an account for each customer |
+
+The first three need no registration, and USP says that a provider should not rely on OAuth alone. The second suits an agent that a person runs, because the agent does not have to publish a key of its own. But USP's [notes on its test cases](https://github.com/wix/universal-scheduling-protocol/blob/master/tests/vectors/README.md) from 2026-10-31 say that it is specified for both ways to call USP and "implemented on neither". OAuth is what MCP itself describes, but few small providers have accounts for their customers. The last point is an assumption.
+
+A key shows that two requests come from the same caller. It does not show who that is or for whom it acts (`GAP-ID-01`), so it does not prevent false bookings.
+
+**What the person agrees to.** For payments, section 8.5 of USP is strict: the person must approve the charge on a page or screen with fixed content, and saying yes in a conversation with an agent does not count. For a booking that is paid on site no such rule was found, although it can lead to a fee if the person does not come. MCP lets a server [ask the person](https://modelcontextprotocol.io/specification/2026-07-28/client/elicitation) through the agent, or send them to a page. The server cannot check who answered; this is an inference.
+
+**Payment.** In USP, a booking that has to be paid waits in the state `requires_action` and carries an address, `continue_url`. The person pays there, on the provider's page, with the means the provider already has. The agent never handles card data, and the provider needs no contract with an agent platform. With payment on site, the booking is confirmed without this step.
+
+**The law in the EU.** This is a reading of the texts, not legal advice; national law has not been examined.
+
+- The [Consumer Rights Directive](https://eur-lex.europa.eu/eli/dir/2011/83/oj) says in recital 20 that asking for an appointment from a distance, as with a call to a hairdresser, should not count as a distance contract. This speaks for starting with payment on site.
+- If a contract is concluded online and has to be paid, Article 8 applies: the consumer has to acknowledge the obligation to pay, for example with a button that says so, and gets a confirmation on a durable medium, such as an email.
+- Where the consumer may withdraw from such a contract, a [function to withdraw](https://eur-lex.europa.eu/eli/dir/2023/2673/oj) is required online since 2026-06-19. Article 16 lists contracts without this right, among them leisure services on a fixed date.
+
+The articles named here do not mention agents. The proposed Digital Fairness Act does; the [landscape](../docs/landscape.md) describes it.
+
+**What was tried.** LatePoint 5.7.13, on the same local test site as for level 1, with invented data. It has a function for agents that creates a booking. An administrator has to switch it on, and it needs a user with the right to create bookings.
+
+- It accepted a second appointment for the same member of staff at a taken time, and one after closing time. The check behind LatePoint's own booking form refuses both. This may be intended for staff, but a plugin for level 2 has to make this check itself.
+- Two bookings at the same moment were not tried.
+
+Two things were read in its code and not tried. Each booking has an address where the customer can see it without an account, which could serve as the `booking_url` of USP. No way to fill in the booking form through its address was found, so handing over would need a change there.
+
+**How it could be checked.** A check of level 2 creates a real appointment, which takes a time from other customers and may send messages. It should therefore run against a copy of the website or a service that exists only for tests. USP publishes [test cases](https://github.com/wix/universal-scheduling-protocol/tree/master/tests/vectors), among them two agents that want the same place.
+
+**Open questions:**
+
+1. *Is handing over enough for most small providers?* It would avoid most of the questions below.
+2. *Which proof can a provider ask for that agents can give?* Whether any assistant signs its requests to USP, or uses `platform_key_pop`, is not known; two searches found none (`GAP-ID-01`).
+3. *What stops false bookings?* Candidates are a limit per key, a confirmation by email, and approval by the provider, which USP has as `confirmation_mode: manual`.
+4. *How does an agent know that a tool books, and that a fee is possible?* (`GAP-SEM-02`)
+5. *Where does the person see what will be booked, and agree to it?* In the agent or at the provider (`GAP-UI-03`).
+6. *What does the person keep as proof?* USP returns the booking, but no signed receipt was found in it (`GAP-UI-03`).
+7. *Which data does the provider need?* USP requires first name, last name and email address for every booking. Not every appointment needs all three.
 
 ## User-owned agent
 

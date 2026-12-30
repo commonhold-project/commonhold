@@ -83,6 +83,8 @@ WARNINGS = {
 class Web(check.Web):
     """Also asks questions, and does not follow redirects with them."""
 
+    questions, name = QUESTIONS, "level-1-check/0.1"
+
     def __init__(self):
         super().__init__()
         self.asking = urllib.request.OpenerDirector()
@@ -92,11 +94,11 @@ class Web(check.Web):
 
     def ask(self, url, body, headers):
         """The status, the headers and the text of the answer to a POST."""
-        if self.asked >= QUESTIONS:
-            raise Unreadable(f"{url}: not asked, the limit is {QUESTIONS} questions")
+        if self.asked >= self.questions:
+            raise Unreadable(f"{url}: not asked, the limit is {self.questions} questions")
         self.asked += 1
         try:
-            return self.post(url, json.dumps(body).encode(), {"User-Agent": "level-1-check/0.1", **headers})
+            return self.post(url, json.dumps(body).encode(), {"User-Agent": self.name, **headers})
         except (http.client.HTTPException, OSError, ValueError) as error:
             raise Unreadable(f"{url}: {error}") from error
 

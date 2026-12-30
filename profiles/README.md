@@ -44,7 +44,7 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
-**Proposed fields.** The proposal asks for little more than what a provider in the EU has to publish anyway: name, geographic address and electronic contact ([Directive 2000/31/EC](https://eur-lex.europa.eu/eli/dir/2000/31/oj), Article 5), and for services the main features and the price where it is fixed in advance ([Directive 2006/123/EC](https://eur-lex.europa.eu/eli/dir/2006/123/oj), Article 22). A generator should find most of it on the website.
+**Proposed fields.** The proposal asks for little more than what a provider in the EU has to publish anyway: name, geographic address and electronic contact ([Directive 2000/31/EC](https://eur-lex.europa.eu/eli/dir/2000/31/oj), Article 5), and for services the main features and the price where it is fixed in advance ([Directive 2006/123/EC](https://eur-lex.europa.eu/eli/dir/2006/123/oj), Article 22). For most websites a generator needs a person to confirm the fields, above all the offers: of 101 small businesses sampled on 2026-12-30, [six](small-provider/README.md#first-results) say enough in schema.org terms to do without.
 
 | Field | schema.org term | Needed |
 |---|---|---|
@@ -93,7 +93,7 @@ Two rules apply to all fields. The description says nothing that the website doe
 }
 ```
 
-A [program](small-provider/README.md) checks these fields and compares them with the website.
+A [program](small-provider/README.md#checking-them) checks these fields and compares them with the website.
 
 The coffee roaster mentioned below has all fields of the description that are always needed except an offer; its catalogue lists the products in a separate entry, as plain JSON. Its entry has no `updatedAt`.
 
@@ -121,7 +121,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [check](small-provider/README.md) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. Planned are a generator that builds the description and the catalogue from an existing website and, for levels 1 and 2, a reference endpoint.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. Planned are a plugin for WordPress and, for levels 1 and 2, a reference endpoint.
 
 **Open questions:**
 

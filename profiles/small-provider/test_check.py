@@ -153,6 +153,13 @@ class Variants(unittest.TestCase):
         self.assertEqual(names(run(pages)), {"catalogue"})
         self.assertEqual(run(pages, ['</a>; rel="other", </catalogue.json>; rel="ai-catalog"']), [])
 
+    def test_contact_details_on_another_page(self):
+        pages = example()
+        pages[SITE] = pages[SITE].replace('<a href="mailto:hello@salon.example">Write to us</a>', '<a href="/imprint">Imprint</a>')
+        self.assertEqual(names(run(pages)), {"contact-on-website"})
+        pages[SITE + "imprint"] = "<p>hello@salon.example</p>"
+        self.assertEqual(run(pages), [])
+
     def test_other_entries_of_the_same_type(self):
         pages = example()
         entry = pages[CATALOGUE]["entries"][0]
@@ -220,6 +227,12 @@ class Reading(unittest.TestCase):
             self.assertEqual(fetch.call_count, check.REQUESTS)
             with self.assertRaises(check.Unreadable):
                 web.read(SITE + "one-more")
+
+    def test_work_that_hangs_or_fails_is_stopped(self):
+        with mock.patch("check.DEADLINE", 0.05), mock.patch("sys.stderr"), mock.patch("threading.excepthook"):
+            self.assertIsNone(check.within_deadline(check.threading.Event().wait))
+            self.assertIsNone(check.within_deadline(lambda: 1 / 0))
+            self.assertEqual(check.within_deadline(lambda: 7), 7)
 
     def test_folder_does_not_leave_the_website(self):
         source = check.Folder(HERE / "example", SITE)

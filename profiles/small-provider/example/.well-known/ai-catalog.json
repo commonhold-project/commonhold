@@ -5,7 +5,6 @@
     {
       "identifier": "urn:air:salon.example:business",
       "displayName": "Example Salon",
-      "description": "Hairdresser in Berlin",
       "type": "application/ld+json",
       "url": "https://salon.example/business.jsonld",
       "updatedAt": "2026-12-30T12:00:00Z",

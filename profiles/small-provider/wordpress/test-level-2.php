@@ -80,7 +80,7 @@ $check  = static function ( $proof, ?string $credential = null, ?string $bound =
 
 $same( array( 'agent' => $agent, 'once' => 'once-only-1' ), verify( $sign(), 'usp_bookings_create', $args, $here, $now ), 'good proof' );
 $same( true, isset( $args->_meta->usp->authorization ), 'the arguments stay as they were' );
-$same( 'none', $check( $sign( array( 'iat' => $now - 60, 'nonce' => 'n', 'other' => 1 ), array( 'kid' => 'x' ) ) ), 'unknown members and an old kid are ignored' );
+$same( 'none', $check( $sign( array( 'iat' => $now - 60, 'nonce' => 'n' ), array( 'kid' => 'x' ) ) ), 'a kid is ignored' );
 $hash = base64( hash( 'sha256', 'bsc_secret', true ) );
 $same( 'none', $check( $sign( array( 'ath' => $hash ) ), 'bsc_secret', $agent ), 'proof with a credential' );
 $same( 'pop_key_mismatch', $check( $sign( array( 'ath' => $hash ) ), 'bsc_secret', str_repeat( 'A', 43 ) ), 'credential of another key' );
@@ -100,6 +100,7 @@ foreach (
 		'changed signature'     => array( substr( $good, 0, -10 ) . 'AAAAAAAAAA', 'pop_proof_invalid' ),
 		'proof for REST'        => array( $sign( array(), array( 'typ' => 'dpop+jwt' ) ), 'pop_proof_invalid' ),
 		'critical header'       => array( $sign( array(), array( 'crit' => array( 'x' ), 'x' => 1 ) ), 'pop_proof_invalid' ),
+		'unknown claim'         => array( $sign( array( 'exp' => $now + 60 ) ), 'pop_proof_invalid' ),
 		'alg none'              => array( $sign( array(), array( 'alg' => 'none' ) ), 'pop_proof_invalid' ),
 		'other curve'           => array( $sign( array(), array( 'jwk' => array( 'crv' => 'X25519' ) + $jwk ) ), 'pop_proof_invalid' ),
 		'private key sent'      => array( $sign( array(), array( 'jwk' => $jwk + array( 'd' => 'x' ) ) ), 'pop_proof_invalid' ),

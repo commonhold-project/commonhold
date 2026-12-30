@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Commonhold Level 2
  * Description:       Lets agents book and cancel appointments that are paid on site. For trying out, on a test website.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  commonhold-level-0, commonhold-level-1, mcp-adapter

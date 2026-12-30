@@ -160,8 +160,11 @@ function verify( $proof, string $tool, \stdClass $arguments, string $audience, i
 	}
 	$header = json_decode( $bytes[0] );
 	$claims = json_decode( $bytes[1] );
-	// Unknown members are ignored (RFC 7515, section 4), except where "crit" says that they matter.
-	if ( ! $header instanceof \stdClass || 'usp-pop+jwt' !== ( $header->typ ?? null ) || isset( $header->crit ) ) {
+	// USP, section 10.1.6: a member that it does not have is refused, and "kid" is ignored.
+	if ( array_diff_key( (array) $header, array_flip( array( 'typ', 'alg', 'jwk', 'kid' ) ) ) || array_diff_key( (array) $claims, array_flip( array( 'usp_m', 'aud', 'usp_p', 'iat', 'jti', 'ath', 'nonce' ) ) ) ) {
+		throw new Problem( 'pop_proof_invalid: the proof has a member that USP does not have.' );
+	}
+	if ( ! $header instanceof \stdClass || 'usp-pop+jwt' !== ( $header->typ ?? null ) ) {
 		throw new Problem( 'pop_proof_invalid: the header of the proof needs typ usp-pop+jwt, alg and jwk.' );
 	}
 	$jwk = $header->jwk ?? null;

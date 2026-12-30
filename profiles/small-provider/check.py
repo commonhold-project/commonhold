@@ -3,7 +3,7 @@
 """Check the description that a small provider publishes on level 0.
 
 It checks what the tools of the AI Catalog and ARD projects do not: whether the
-description holds the fields proposed in profiles/README.md, and whether it
+description meets the requirements of level 0 in profile.md, and whether it
 agrees with the website. It does not verify signatures.
 
     python3 check.py https://salon.example/
@@ -40,13 +40,15 @@ CONTEXT = ssl.create_default_context()
 WORKER = "LEVEL_0_WORKER"  # set in the process that does the work
 WELL_KNOWN = ("/.well-known/ai-catalog.json", "/.well-known/ard.json")
 RELATIONS = {"ai-catalog", "ard"}
+CATALOGUE_VERSION = "0.9"
 
-# Every requirement, and what it asks for. test_check.py has a failing example
-# for each of them.
+# Every requirement of level 0, as in profile.md. test_check.py has a failing
+# example for each of them.
 ERRORS = {
     "website": "The website can be read over HTTPS.",
     "catalogue": "The website leads to a catalogue, by a link or a well-known file.",
     "catalogue-json": "The catalogue is JSON without duplicate names and has a list of entries.",
+    "catalogue-version": f"The catalogue has the specVersion {CATALOGUE_VERSION}.",
     "entry": "The catalogue has an entry of type application/ld+json.",
     "entry-identifier": "The entry's identifier is urn:air:<domain of the website>:<name>.",
     "entry-name": "The entry has a displayName.",
@@ -401,6 +403,8 @@ class Check:
             except (ValueError, KeyError, TypeError, RecursionError) as error:
                 self.fail("catalogue-json", f"{address}: {error!r}")
                 return None
+            if catalogue.get("specVersion") != CATALOGUE_VERSION:
+                self.fail("catalogue-version", f"found {catalogue.get('specVersion')!r}")
             return objects(entries), address
         self.fail("catalogue", "; ".join(problems))
         return None

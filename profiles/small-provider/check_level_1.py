@@ -37,6 +37,8 @@ PAGES = 5  # pages of one answer to read
 CARD = "application/mcp-server-card+json"
 REVISION = "2026-07-28"
 EARLIER = "2025-11-25"
+USP = "2026-08-20"
+CARD_SCHEMA = "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json"
 META = "io.modelcontextprotocol/"
 # The four tools, and what a client has to send with each.
 TOOLS = {
@@ -48,10 +50,10 @@ TOOLS = {
 UNKNOWN = "no-such-service-7f3a"
 NO_MINOR_UNIT = {"CLP", "ISK", "JPY", "KRW", "PYG", "UGX", "VND", "XAF", "XOF"}
 
-# Every requirement, and what it asks for. test_check_level_1.py has a failing
-# example for each of them.
+# Every requirement of level 1, as in profile.md. test_check_level_1.py has a
+# failing example for each of them.
 ERRORS = {
-    **{key: check.ERRORS[key] for key in ("website", "catalogue", "catalogue-json")},
+    **{key: check.ERRORS[key] for key in ("website", "catalogue", "catalogue-json", "catalogue-version")},
     "entry": f"The catalogue has an entry of type {CARD}.",
     **{key: check.ERRORS[key] for key in ("entry-identifier", "entry-name", "entry-updated", "entry-queries")},
     "card": "The entry holds a Server Card or links to it, and the card has the address of an endpoint.",
@@ -252,8 +254,9 @@ def part(value, key):
 
 
 def envelope_problems(content):
-    if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(part(content, "usp").get("version"))):
-        yield "usp.version is not a date"
+    version = part(content, "usp").get("version")
+    if version != USP:
+        yield f"usp.version is {version!r}, not {USP}"
 
 
 def service_problems(service):
@@ -276,10 +279,10 @@ def service_problems(service):
         yield "duration.undetermined is not true"
     if part(service, "channel").get("type") not in ("at_business_location", "at_buyer_location", "virtual", "phone", "hybrid"):
         yield f"channel.type is {part(service, 'channel').get('type')!r}"
-    yield from price_problems(part(service, "pricing"), part(service, "policies"))
+    yield from price_problems(part(service, "pricing"), part(service, "policies"), "undetermined" in lengths)
 
 
-def price_problems(pricing, policies):
+def price_problems(pricing, policies, undetermined):
     model, amount = pricing.get("model"), pricing.get("amount")
     if model not in ("fixed", "hourly", "per_person", "variable", "free"):
         yield f"pricing.model is {model!r}"
@@ -287,6 +290,8 @@ def price_problems(pricing, policies):
         yield f"pricing.currency is {pricing.get('currency')!r}"
     if model in ("fixed", "hourly", "per_person") and (whole(amount) or 0) <= 0:
         yield f"pricing.amount is {amount!r}, not a whole number in the smallest unit of the currency"
+    if model == "hourly" and undetermined:
+        yield "pricing.model is 'hourly' although the duration is undetermined"
     if model == "free" and ("amount" in pricing or "price_range" in pricing):
         yield "pricing has an amount although the service is free"
     if "price_range" in pricing:
@@ -381,6 +386,10 @@ class Check(check.Check):
             missing = [key for key in ("name", "version", "description") if not filled(card.get(key))]
             if missing:
                 raise ValueError(f"without {', '.join(missing)}")
+            if card.get("$schema") != CARD_SCHEMA:
+                raise ValueError(f"$schema is {card.get('$schema')!r}")
+            if not re.fullmatch(r"[a-zA-Z0-9.-]+/[a-zA-Z0-9._-]+", card["name"]) or len(card["description"]) > 100:
+                raise ValueError("name has not the form example.com/name, or description is longer than 100 characters")
             for remote in objects(card.get("remotes")):
                 url = remote.get("url")
                 if remote.get("type") == "streamable-http" and check.domain(url) and "{" not in url:

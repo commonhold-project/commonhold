@@ -1,6 +1,6 @@
 # Profiles
 
-Status: in preparation, starting with the small provider. Nothing in this directory is normative yet. The outlines below are sketches for discussion.
+Status: in preparation, starting with the small provider. There is a [first draft](small-provider/profile.md) of that profile, with levels 0 and 1. The outlines below are sketches for discussion: they give the reasons, what was tried and what is open. Nothing in this directory is final.
 
 ## What a profile is
 
@@ -19,6 +19,8 @@ Rules for every profile in this project:
 **For:** a business, freelancer, public body or individual who offers information, services or products and is not on a large commerce platform.
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
+
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.1, says what is needed on levels 0 and 1 and how it is checked.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
@@ -44,26 +46,9 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
-**Proposed fields.** The proposal asks for little more than what a provider in the EU has to publish anyway: name, geographic address and electronic contact ([Directive 2000/31/EC](https://eur-lex.europa.eu/eli/dir/2000/31/oj), Article 5), and for services the main features and the price where it is fixed in advance ([Directive 2006/123/EC](https://eur-lex.europa.eu/eli/dir/2006/123/oj), Article 22). For most websites a generator needs a person to confirm the fields, above all the offers: of 101 small businesses sampled on 2026-12-30, [six](small-provider/README.md#first-results) say enough in schema.org terms to do without.
+**The fields.** The profile asks for little more than what a provider in the EU has to publish anyway: name, geographic address and electronic contact ([Directive 2000/31/EC](https://eur-lex.europa.eu/eli/dir/2000/31/oj), Article 5), and for services the main features and the price where it is fixed in advance ([Directive 2006/123/EC](https://eur-lex.europa.eu/eli/dir/2006/123/oj), Article 22). For most websites a generator needs a person to confirm the fields, above all the offers: of 101 small businesses sampled on 2026-12-30, [six](small-provider/README.md#first-results) say enough in schema.org terms to do without.
 
-| Field | schema.org term | Needed |
-|---|---|---|
-| Identifier | `@id`, an HTTPS address on the provider's own domain | Always |
-| Kind | `@type`: `Organization`, `LocalBusiness`, `Person` or a more specific type | Always |
-| Name | `name` | Always |
-| Website | `url`, on the same domain | Always |
-| Place | `address` with at least `addressLocality` and `addressCountry` | Always. The street is left to the provider, because it can be a private home |
-| Contact | `email`, `telephone` or `contactPoint` | At least one |
-| Offer | `makesOffer` with a named `itemOffered` | At least one |
-| Price | `price` and `priceCurrency`, or `priceSpecification` | Where the website states a price |
-| Hours | `openingHoursSpecification` for a place, `hoursAvailable` for a service or a contact | Where the website states them |
-| Area | `areaServed` | Where the provider goes to the customer |
-| Registration | `vatID`, `identifier` | Recommended |
-| Languages | `knowsLanguage` | Recommended |
-
-The catalogue entry carries `identifier` in the `urn:air` form with the provider's domain, `displayName`, `updatedAt` and two to five `representativeQueries`. The specifications leave the last three optional.
-
-Two rules apply to all fields. The description says nothing that the website does not say. A price or an hour that changes on the website changes in the description as well, and `updatedAt` with it.
+The fields that are needed, and the rules for the catalogue entry, are in the [draft of the profile](small-provider/profile.md#level-0). A description looks like this:
 
 ```json
 {
@@ -93,8 +78,6 @@ Two rules apply to all fields. The description says nothing that the website doe
 }
 ```
 
-A [program](small-provider/README.md#checking-them) checks these fields and compares them with the website.
-
 The coffee roaster mentioned below has all fields of the description that are always needed except an offer; its catalogue lists the products in a separate entry, as plain JSON. Its entry has no `updatedAt`.
 
 **What registries do with it.** Five public registries that offer ARD's search were asked through their own interfaces.
@@ -121,7 +104,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. For level 1 there is a [second plugin](small-provider/wordpress/level-1.md) with a first endpoint, and a [check](small-provider/README.md#checking-level-1). One for level 2 is planned.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description meets the requirements of the profile, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. For level 1 there is a [second plugin](small-provider/wordpress/level-1.md) with a first endpoint, and a [check](small-provider/README.md#checking-level-1). One for level 2 is planned.
 
 **Open questions:**
 
@@ -154,7 +137,7 @@ USP requires more about a service than level 0 holds: how long it takes, where i
 
 The adapter refuses requests in the earlier revision 2025-11-25 without a login, because it ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. A session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) in that revision, so the plugin answers these requests itself and stores nothing. The official MCP client for Python could then ask without a login. No assistant has been tried.
 
-**How it is checked.** A [program](small-provider/README.md#checking-level-1) finds the endpoint through the catalogue, asks the four questions and checks the answers. What it reports as an error is the current proposal for what level 1 requires. Answers to clients with earlier revisions of MCP are recommended, not required, because they are only needed until the assistants have moved on.
+**How it is checked.** A [program](small-provider/README.md#checking-level-1) finds the endpoint through the catalogue, asks the four questions and checks the answers. The [draft of the profile](small-provider/profile.md#level-1) lists what it asks for.
 
 **Open questions:**
 

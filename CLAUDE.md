@@ -12,7 +12,7 @@ The project deliberately defines no new wire protocol, agent format, token or le
 
 ## Where the project stands
 
-The project is in stage 2 of `docs/roadmap.md`, the profiles. Work starts with the small-provider profile outlined in `profiles/README.md`. The stage ends when a second, independent implementation of a profile passes its test suite.
+The project is in stage 2 of `docs/roadmap.md`, the profiles. Work starts with the small-provider profile: `profiles/small-provider/profile.md` is the draft with the requirements, `profiles/README.md` the outline with the reasons and open questions. The stage ends when a second, independent implementation of a profile passes its test suite.
 
 Stage 1, the map, ended with a check of every entry by the author's side, recorded in `docs/review.md`. That check is not a review: no one outside the project has confirmed the map yet. `docs/review.md` keeps the two in separate tables, and only a report through the form goes into the review record. Read an entry against its primary source again before a profile relies on it.
 
@@ -28,7 +28,7 @@ Do not start on the reference user agent of stage 3 before the exit criterion of
 
 ## Commands
 
-There is nothing to build. The Python tools have tests: `cd profiles/small-provider && python3 -m unittest`. They use only Python's standard library; keep it that way. The WordPress plugins have their own: `php profiles/small-provider/wordpress/test.php` for level 0 and `test-level-1.php` in the same folder for level 1. The fields they write and check on level 0 are the table under "Proposed fields" in `profiles/README.md`; change both together. The same holds for `check_level_1.py` and the section "Level 1 in outline".
+There is nothing to build. The Python tools have tests: `cd profiles/small-provider && python3 -m unittest`. They use only Python's standard library; keep it that way. The WordPress plugins have their own: `php profiles/small-provider/wordpress/test.php` for level 0 and `test-level-1.php` in the same folder for level 1. The requirements are the tables in `profiles/small-provider/profile.md`. Each has the name that `check.py` or `check_level_1.py` prints, and `test_profile.py` fails when they differ. Change the profile, the check, its failing example and the implementations together, and the version of the profile with them.
 
 Three checks run on pull requests:
 

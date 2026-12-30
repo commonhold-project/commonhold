@@ -172,7 +172,7 @@ def provider_nodes(nodes, host):
 
 
 def from_structured_data(nodes, host):
-    """The proposed fields, as far as the website states them in schema.org terms."""
+    """The fields of the profile, as far as the website states them in schema.org terms."""
     nodes = list(nodes)
     own = provider_nodes(nodes, host)
     result = {}

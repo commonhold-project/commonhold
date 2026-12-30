@@ -71,6 +71,8 @@ FAILING = [
     ("catalogue-json", None, (CATALOGUE,), '{"entries": [], "entries": []}'),
     ("catalogue-json", None, (CATALOGUE,), "[]"),
     ("catalogue-json", CATALOGUE, ("entries",), {}),
+    ("catalogue-version", CATALOGUE, ("specVersion",), DELETE),
+    ("catalogue-version", CATALOGUE, ("specVersion",), "1.0"),
     ("entry", CATALOGUE, (*ENTRY, "type"), "text/html"),
     ("entry-identifier", CATALOGUE, (*ENTRY, "identifier"), "urn:air:other.example:business"),
     ("entry-identifier", CATALOGUE, (*ENTRY, "identifier"), DELETE),

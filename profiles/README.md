@@ -142,19 +142,27 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 A2A is the other candidate in the table above. An MCP tool declares the input it expects as a schema. A skill in an A2A Agent Card has a description and examples, but [no such schema](https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto). A caller then has to write in plain language, and to understand that a provider would in practice run a language model, which no level may require. This is an inference, not a statement of the A2A project.
 
+**The questions.** For appointments the candidate is the reading part of the [Universal Scheduling Protocol](https://github.com/wix/universal-scheduling-protocol) (USP), a draft published by Wix under Apache-2.0 (version 2026-08-20). It names the MCP tools and fixes the form of their answers. Four tools cover this part: `usp_services_list`, `usp_services_get`, `usp_services_lookup` and `usp_availability_query`. Section 10.1.6 of the [specification](https://github.com/wix/universal-scheduling-protocol/blob/master/specification.md) allows them to be open without a login. Holding a time and booking it belong to level 2.
+
+UCP is setting up a [council for local services](https://github.com/Universal-Commerce-Protocol/ucp/issues/922). Its charter recommends USP as the starting point. What the council publishes may differ from the draft.
+
 **The entry.** The catalogue of level 0 gets a second entry of type `application/mcp-server-card+json`. It points to a [Server Card](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md), which says where the endpoint is. The card does not list the tools. Server Cards are [listed as beta](https://modelcontextprotocol.io/extensions/overview).
 
-**What was tried.** WordPress 7.2 with the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) 0.7.4 and two small read-only functions: describe the business, and say whether it is open at a given time. Both answered without a login to requests in revision 2026-07-28. No server had to be written.
+**What was tried.** WordPress 7.2 with the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) 0.7.4 and the four USP tools. They answered without a login to requests in revision 2026-07-28, and the answers matched the schemas that USP publishes. No server had to be written. The free times were computed from the opening hours of level 0 and one invented booking, not taken from a booking system.
+
+USP requires more about a service than level 0 holds: how long it takes, where it is provided, and the rules for cancelling, rescheduling, confirming and paying. In the trial these were invented too.
 
 Requests in the earlier revision 2025-11-25 were refused without a login, because the adapter ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. So at present this set-up is correct but out of reach for the assistants that most people use.
 
 **Open questions:**
 
-1. *Which questions does level 1 answer?* Free appointments are the most useful one for services. No common name or schema for such a tool was found, so an agent would meet a different one at every provider. Terms from schema.org could be used for the answer (`GAP-SEM-01`).
-2. *Where does the answer come from?* Usually from a booking system that the provider already has. Some booking plugins for WordPress offer functions to agents, but the descriptions read so far are about the owner's own assistant and not about a customer's.
-3. *Are earlier revisions of MCP supported?* Without them the assistants named above cannot ask. In revision 2025-11-25 a session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management), so an endpoint could answer both revisions without storing anything. This has not been tried.
-4. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
-5. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
+1. *Is USP settled enough to build on?* It is a draft by one company, and the council may change it (`GAP-SEM-01`). For stock and for the price of a certain job, no candidate has been examined yet.
+2. *Does a provider have to show every free time?* Small providers may not want to. An [open proposal in UCP](https://github.com/Universal-Commerce-Protocol/ucp/issues/1034) suggests a few recommended times and a yes or no to a time the customer asks for.
+3. *How is the endpoint found?* USP expects a file of its own at `/.well-known/usp`, or an entry in the one of UCP. Level 0 uses the AI Catalog. A provider should not have to maintain both by hand.
+4. *Where does the answer come from?* Usually from a booking system that the provider already has. Some booking plugins for WordPress offer functions to agents, but the descriptions read so far are about the owner's own assistant and not about a customer's.
+5. *Are earlier revisions of MCP supported?* Without them the assistants named above cannot ask. In revision 2025-11-25 a session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management), so an endpoint could answer both revisions without storing anything. This has not been tried.
+6. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
+7. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
 
 ## User-owned agent
 

@@ -58,6 +58,7 @@ On 2026-12-30 the plugin was also run by hand in WordPress 7.2 with PHP 8.3, Mar
 
 - The answers of all four tools matched the schemas of USP, and the Server Card matched its own.
 - For three services and one week, the free times were the same as in LatePoint's booking form.
+- The [check of level 1](../README.md#checking-level-1) found no errors and no warnings.
 - The official MCP client for Python, version 1.30.0, asked for services and free times without a login. It used revision 2025-11-25.
 
 It has not been tried on a public website, with an AI assistant, with real bookings, or together with caching and security plugins.

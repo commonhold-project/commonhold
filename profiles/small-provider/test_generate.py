@@ -5,6 +5,7 @@ import contextlib
 import io
 import json
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -177,6 +178,13 @@ class Text(unittest.TestCase):
         text = "<table><tr><td>Cut</td><td>20 €</td></tr></table><h3>Colour</h3><p>40 €</p>"
         page = generate.Page(text, SITE)
         self.assertEqual(generate.join_amounts(page.lines), ["Cut 20 €", "Colour 40 €"])
+
+    def test_long_input_takes_no_long_time(self):
+        start = time.monotonic()
+        generate.text_hours("Mo" + " " * 200_000 + "x")
+        generate.suggestions([generate.Page("<title>" + " " * 200_000 + "x</title><p>" + "1" * 200_000 + "</p>", SITE)])
+        self.assertEqual(list(check.links_in_header(["<" * 60_000])), [])
+        self.assertLess(time.monotonic() - start, 5)
 
     def test_place(self):
         page = generate.Page("<p>© 2026 Salon</p><p>Example Street 1<br>D-10115 Berlin</p>", "https://salon.de/")

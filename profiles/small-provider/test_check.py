@@ -3,6 +3,9 @@
 
 import copy
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -229,10 +232,15 @@ class Reading(unittest.TestCase):
                 web.read(SITE + "one-more")
 
     def test_work_that_hangs_or_fails_is_stopped(self):
-        with mock.patch("check.DEADLINE", 0.05), mock.patch("sys.stderr"), mock.patch("threading.excepthook"):
-            self.assertIsNone(check.within_deadline(check.threading.Event().wait))
-            self.assertIsNone(check.within_deadline(lambda: 1 / 0))
-            self.assertEqual(check.within_deadline(lambda: 7), 7)
+        # The first one keeps a regular expression busy, which stops all threads of a process.
+        for work, status in [('re.match("(a+)+$", "a" * 60 + "b")', 2), ("1 / 0", 2), ("7", 7)]:
+            with self.subTest(work=work), tempfile.TemporaryDirectory() as folder:
+                program = Path(folder) / "program.py"
+                program.write_text(
+                    f"import re, sys\nsys.path.insert(0, {str(HERE)!r})\nimport check\ncheck.DEADLINE = 2\n"
+                    f"sys.exit(check.within_deadline(lambda: {work}))\n"
+                )
+                self.assertEqual(subprocess.run([sys.executable, program], capture_output=True).returncode, status)
 
     def test_folder_does_not_leave_the_website(self):
         source = check.Folder(HERE / "example", SITE)

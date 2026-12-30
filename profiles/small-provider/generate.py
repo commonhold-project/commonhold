@@ -25,6 +25,7 @@ import check
 from check import as_list, domain, filled, objects, plain, read_website
 
 OFFERS = 50  # offers to take over or suggest
+LINE = 160  # characters; a longer line is running text and not looked at
 CATALOGUE = "/.well-known/ai-catalog.json"
 DESCRIPTION = "/business.jsonld"
 CONTEXT = "https://schema.org"
@@ -89,7 +90,8 @@ class Page(check.Page):
     def __init__(self, text, url):
         self.data, self.site_name, self.script, self.title = [], None, None, None
         super().__init__(text, url)
-        self.lines = [" ".join(line.split()) for line in "".join(self.words).split("\n")]
+        lines = (" ".join(line.split()) for line in "".join(self.words).split("\n"))
+        self.lines = [line for line in lines if 0 < len(line) <= LINE]
 
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
@@ -235,7 +237,8 @@ def text_hours(value):
     """openingHours as schema.org defines it: "Mo-Fr 09:00-18:00"."""
     found = []
     for text in as_list(value):
-        match = re.fullmatch(r"([A-Za-z,\s-]+?)\s*(\d{1,2}:\d\d)\s*-\s*(\d{1,2}:\d\d)", str(text).strip())
+        text = " ".join(str(text)[:LINE].split())
+        match = re.fullmatch(r"([A-Za-z, -]+?) ?(\d{1,2}:\d\d) ?- ?(\d{1,2}:\d\d)", text)
         days = []
         for part in match[1].split(",") if match else []:
             ends = [[day for day in DAYS if len(end.strip()) > 1 and day.lower().startswith(end.strip().lower())] for end in part.split("-")]
@@ -286,7 +289,7 @@ def suggestions(pages):
     """What the text of the pages seems to say. Every value can be wrong."""
     result = {"@type": ""}
     names = [page.site_name for page in pages if filled(page.site_name)]
-    title = re.split(r"\s+[|–—·-]\s+", "".join(pages[0].title or []))[0]
+    title = re.split(r" [|–—·-] ", " ".join("".join(pages[0].title or []).split()))[0]
     result["name"] = " ".join((names or [title])[0].split())
     towns, mails, phones, offers = Counter(), Counter(), Counter(), {}
     vague = Counter()
@@ -299,7 +302,7 @@ def suggestions(pages):
             if scheme.lower() == "tel" and check.digits(value):
                 phones[value] += 1
         for line in page.lines:
-            if len(line) < 160 and not re.search(r"©|\(c\)|copyright", line, re.I):
+            if not re.search(r"©|\(c\)|copyright", line, re.I):
                 code = r"(?:^|[\s,])(?:[A-Z]{1,2}[- ])?\d{4,5} "
                 town = re.search(code + r"([A-ZÀ-Þ][^\d,;:|()]{1,40})(?:$|[,;:|(])", line)
                 word = re.search(code + r"([A-ZÀ-Þ][\w'’-]+)", line)
@@ -322,7 +325,7 @@ def suggestions(pages):
 def join_amounts(lines):
     """Put an amount that stands alone on a line behind the line before it."""
     joined = []
-    for line in filter(None, lines):
+    for line in lines:
         if joined and AMOUNT.search(line) and sum(letter.isalpha() for letter in AMOUNT.sub("", line)) < 5:
             if not AMOUNT.search(joined[-1]):
                 line = joined.pop() + " " + line
@@ -508,17 +511,12 @@ def main():
         if not isinstance(answers, dict):
             parser.error(f"{options.answers} is not a JSON object")
     source = check.Folder(options.dir, options.website) if options.dir else check.Web()
-
-    def work():
-        try:
-            return 0 if generate(options.website, source, options.out, answers, options.query, options.inline) else 1
-        except check.Unreadable as error:
-            print(f"stopped: {error}", file=sys.stderr)
-            return 2
-
-    status = check.within_deadline(work)
-    return 2 if status is None else status
+    try:
+        return 0 if generate(options.website, source, options.out, answers, options.query, options.inline) else 1
+    except check.Unreadable as error:
+        print(f"stopped: {check.printable(error)}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(check.within_deadline(main))

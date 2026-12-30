@@ -16,11 +16,13 @@ import argparse
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
 import ssl
+import subprocess
 import sys
-import threading
+import traceback
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -35,6 +37,7 @@ TIMEOUT = 15  # seconds without an answer
 DEADLINE = 120  # seconds for the whole check
 REQUESTS = 40  # documents for the whole check
 CONTEXT = ssl.create_default_context()
+WORKER = "LEVEL_0_WORKER"  # set in the process that does the work
 WELL_KNOWN = ("/.well-known/ai-catalog.json", "/.well-known/ard.json")
 RELATIONS = {"ai-catalog", "ard"}
 
@@ -212,7 +215,7 @@ class Page(HTMLParser):
 def links_in_header(values):
     """The catalogue addresses in HTTP Link headers."""
     for value in values:
-        for target, parameters in re.findall(r"<([^>]*)>([^<]*)", value):
+        for target, parameters in re.findall(r"<([^<>]*)>([^<]*)", value):
             relation = re.search(r'rel\s*=\s*"?([^";,]+)', parameters, re.I)
             if relation and RELATIONS & set(relation.group(1).lower().split()):
                 yield target
@@ -286,6 +289,11 @@ def domain(url):
     return host.removeprefix("www.") if parts.scheme == "https" and host else None
 
 
+def printable(text):
+    """A text from a stranger's file, so that it cannot control the terminal."""
+    return "".join(c if c.isprintable() else "\N{REPLACEMENT CHARACTER}" for c in str(text))
+
+
 def plain(text):
     return " ".join(str(text).casefold().split())
 
@@ -347,9 +355,7 @@ class Check:
     def fail(self, requirement, detail=""):
         level = "error" if requirement in ERRORS else "warning"
         assert requirement in ERRORS or requirement in WARNINGS
-        # The detail can quote a stranger's file, so it must not control the terminal.
-        detail = "".join(c if c.isprintable() else "\N{REPLACEMENT CHARACTER}" for c in detail)
-        self.findings.append((level, requirement, detail))
+        self.findings.append((level, requirement, printable(detail)))
 
     def run(self):
         try:
@@ -548,19 +554,22 @@ def is_time(value):
     return bool(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?", value))
 
 
-def within_deadline(work):
-    """The result of the work, or None if it failed or took too long.
+def within_deadline(main):
+    """Run a program in a process of its own, which can be stopped at any point.
 
-    A server can answer slowly for ever, so the work runs beside this thread.
+    A server can answer slowly for ever, and a document can keep a parser busy.
     """
-    results = []
-    worker = threading.Thread(target=lambda: results.append(work()), daemon=True)
-    worker.start()
-    worker.join(DEADLINE)
-    if not results:
-        print("stopped: it took too long" if worker.is_alive() else "stopped: it failed", file=sys.stderr)
-        return None
-    return results[0]
+    if os.environ.get(WORKER):
+        try:
+            return main()
+        except Exception:
+            traceback.print_exc()
+            return 2
+    try:
+        return subprocess.run([sys.executable, *sys.argv], env={**os.environ, WORKER: "1"}, timeout=DEADLINE).returncode
+    except subprocess.TimeoutExpired:
+        print(f"stopped: it took longer than {DEADLINE} seconds", file=sys.stderr)
+        return 2
 
 
 def main():
@@ -570,9 +579,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="print the findings as JSON")
     options = parser.parse_args()
     source = Folder(options.dir, options.website) if options.dir else Web()
-    findings = within_deadline(Check(options.website, source).run)
-    if findings is None:
-        return 2
+    findings = Check(options.website, source).run()
     errors = sum(level == "error" for level, _, _ in findings)
     if options.json:
         print(json.dumps([dict(zip(("level", "requirement", "detail"), f)) for f in findings], indent=2))
@@ -585,4 +592,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(within_deadline(main))

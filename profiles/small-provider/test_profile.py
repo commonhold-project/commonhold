@@ -7,10 +7,12 @@ from pathlib import Path
 
 import check
 import check_level_1
+import check_level_2
 
 PROFILE = (Path(__file__).parent / "profile.md").read_text("utf-8")
 SHARED = {"website", "catalogue", "catalogue-json", "catalogue-version"}
 SHARED |= {"entry-identifier", "entry-name", "entry-updated", "entry-queries"}
+TOOLS = {**check_level_1.TOOLS, **check_level_2.TOOLS}
 
 
 def listed(level):
@@ -29,9 +31,16 @@ class Profile(unittest.TestCase):
         self.assertEqual(listed("Level 1"), (set(check_level_1.ERRORS) - SHARED, set(check_level_1.WARNINGS)))
         self.assertLessEqual(SHARED, set(check_level_1.ERRORS) & set(check.ERRORS))
 
+    def test_level_2(self):
+        shared = set(check_level_2.SHARED)
+        self.assertEqual(listed("Level 2"), (set(check_level_2.ERRORS) - shared, set(check_level_2.WARNINGS)))
+        self.assertLessEqual(shared, set(check_level_1.ERRORS))
+        named = PROFILE.split("### The way to the booking tools\n")[1].split("\n|")[0]
+        self.assertEqual(set(re.findall(r"`([\w-]+)`", named)), shared)
+
     def test_tools(self):
         rows = re.findall(r"^\| `(usp_\w+)` \| (.*?) \|", PROFILE, re.M)
-        self.assertEqual({name: set(re.findall(r"`(\w+)`", needed)) for name, needed in rows}, check_level_1.TOOLS)
+        self.assertEqual({name: set(re.findall(r"`(\w+)`", needed)) for name, needed in rows}, TOOLS)
 
     def test_versions(self):
         for version in (check.CATALOGUE_VERSION, check_level_1.REVISION, check_level_1.USP):

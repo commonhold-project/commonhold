@@ -1,8 +1,8 @@
 # Level 2 for WordPress
 
-A third plugin, for the second step of [level 2 in outline](../../README.md#level-2-in-outline): an agent books an appointment for a person, who pays on site. It can also look up and cancel what it booked.
+A third plugin, for [level 2](../profile.md#level-2) of the profile: an agent books an appointment for a person, who pays on site. It can also look up and cancel what it booked.
 
-**Use it only on a test website.** The [profile](../profile.md) does not cover level 2 yet. The plugin exists to find out whether the outline works. It creates real bookings in the booking plugin, and that can send messages.
+**Use it only on a test website.** The plugin exists to find out whether level 2 works. It creates real bookings in the booking plugin, and that can send messages.
 
 ## Use
 
@@ -47,6 +47,7 @@ It stores the name, email address and telephone number of the person with the bo
 - **Give the agent a link to manage the booking.** LatePoint has a page for this, but it also shows what is stored about the customer. The provider can let LatePoint send the link to the customer.
 - **Make sure that the person agreed.** The description of the tool asks the agent to show service, time, price and rules first. Nothing checks that it did.
 - **The whole of USP.** Moving and changing a booking, reserving a time and online payment are missing. An implementation that offers only part of the tools does not conform to USP as a whole.
+- **End the credential with the booking.** USP asks for this in section 10.1.6. The plugin keeps it usable until the appointment, because the agent could otherwise not see that the provider refused the booking.
 - **Fetch the agent's profile.** USP says that a business does so. The plugin only checks that the address starts with `https://` and stays the same for a key, because the content proves nothing about the caller.
 - **Follow a booking that the provider moves to a later day.** The agent sees the new time, but its credential still ends with the first one.
 

@@ -53,16 +53,16 @@ TOOLS = {
 }
 NO_PROOF = {"pop_proof_missing", "pop_proof_required"}
 
-# What is asked of level 2. profile.md does not cover it yet, so this is a
-# proposal. test_check_level_2.py has a failing example for each of them.
+# Every requirement of level 2, as in profile.md. test_check_level_2.py has a
+# failing example for each of them.
 SHARED = ("website", "catalogue", "catalogue-json", "catalogue-version", "entry", "card", "endpoint")
 ERRORS = {
     **{key: level_1.ERRORS[key] for key in SHARED},
     "usp-file": f"The file {WELL_KNOWN} names the endpoint and the two ways to prove who is asking.",
     "booking-tools": "The endpoint has the tools to book, look up and cancel, and they ask for nothing that USP does not.",
     "booking-marked": "Only the tool that looks up a booking is marked as reading only.",
-    "service": "The service for the check exists, is paid on site at the business and can be cancelled online.",
-    "free-times": "The service has two free times that can still be cancelled after booking.",
+    "test-service": "The service for the check exists, is paid on site at the business and can be cancelled online.",
+    "test-times": "The service has two free times that can still be cancelled after booking.",
     "booking": "An agent without an account can book, and the answer has the form of USP.",
     "credential": "The answer has a credential for this one booking, bound to the key of the agent.",
     "time-kept": "A booked time is not offered any more, also while the booking waits for approval.",
@@ -180,15 +180,23 @@ class Reply:
         self.booking = part(self.content, "booking") if not self.code else {}
         self.credential = part(self.content, "booking_scoped_credential")
 
+    def refused(self, *codes):
+        """Whether the call itself was refused, with one of these codes or with any."""
+        return bool(self.protocol and self.code and (not codes or self.code in codes))
+
     def __str__(self):
-        return self.code or "it was accepted"
+        if not self.code:
+            return "it was accepted"
+        return f"{self.code} as {'an error of JSON-RPC' if self.protocol else 'a result'}"
 
 
 # --- The form of the answers ------------------------------------------------
 
 
-def file_problems(document, cache):
+def file_problems(document, kind, cache):
     """What is wrong with the file that says how to book."""
+    if kind != "application/json":
+        yield f"Content-Type is {kind}, not application/json"
     usp, policy = part(document, "usp"), part(document, "authorization")
     yield from level_1.envelope_problems(document)
     if f"{SERVICES}.bookings" not in part(usp, "capabilities"):
@@ -321,7 +329,7 @@ class Check(level_1.Check):
         if not isinstance(document, dict):
             self.fail("usp-file", f"HTTP status {status}" if status != 200 else "not a JSON object")
             return []
-        for problem in file_problems(document, headers.get("Cache-Control") or ""):
+        for problem in file_problems(document, headers.get_content_type(), headers.get("Cache-Control") or ""):
             self.fail("usp-file", problem)
         services = objects(part(part(document, "usp"), "services").get(SERVICES))
         return [item.get("endpoint") for item in services if item.get("transport") == "mcp"]
@@ -442,7 +450,7 @@ class Check(level_1.Check):
         try:
             service = part(self.endpoint.call("usp_services_get", {"service_id": self.wanted}), "service")
         except Unreadable as error:
-            self.fail("service", str(error))
+            self.fail("test-service", str(error))
             return None
         policies = part(service, "policies")
         problems = list(level_1.service_problems(service))
@@ -453,7 +461,7 @@ class Check(level_1.Check):
         if part(policies, "cancellation").get("allowed") is not True:
             problems.append("cancellation.allowed is not true, so the bookings of this check would stay")
         for problem in problems:
-            self.fail("service", problem)
+            self.fail("test-service", problem)
         return None if problems else service
 
     def find_times(self, service):
@@ -468,7 +476,7 @@ class Check(level_1.Check):
             slots = [slot for slot in slots if moment(slot["start"]) >= earliest]
             if slots and moment(slots[-1]["start"]) >= moment(slots[0]["end"]) + timedelta(hours=1):
                 return slots[0], slots[-1]
-        self.fail("free-times", f"none within {level_1.WEEKS} weeks from {earliest:%Y-%m-%d}")
+        self.fail("test-times", f"none within {level_1.WEEKS} weeks from {earliest:%Y-%m-%d}")
         return None
 
     def free_times(self, *question):
@@ -477,7 +485,7 @@ class Check(level_1.Check):
         level_1_check.endpoint = self.endpoint
         slots = level_1_check.free_times(*question)
         if slots is None:
-            self.fail("free-times", "; ".join(detail for _, _, detail in level_1_check.findings))
+            self.fail("test-times", "; ".join(detail for _, _, detail in level_1_check.findings))
         return slots
 
     def offered(self, service, slot):
@@ -489,14 +497,14 @@ class Check(level_1.Check):
         if again.booking.get("id") != made.booking["id"]:
             self.fail("repeat", f"the same request: {again.booking.get('id') or again}, not {made.booking['id']}")
         changed = self.ask(agent, CREATE, {**order, "notes": "Another request"}, repeat=repeat)
-        if changed.code != "idempotency_conflict":
+        if not changed.refused("idempotency_conflict"):
             self.fail("repeat", f"another request with the same idempotency_key: {changed}")
 
     def check_order_proofs(self, agent, order):
         """Ask for the time that is taken, so that nothing is booked if a proof is not checked."""
         bare = {**order, "_meta": {"usp": {"profile": self.profile}}}
         reply = self.note(agent, self.call(CREATE, bare))
-        if reply.code not in {"authentication_required", *NO_PROOF}:
+        if not reply.refused("authentication_required", *NO_PROOF):
             self.fail("proof-missing", f"{CREATE}: {reply}")
         changed = {**agent.sign(CREATE, order), "notes": "Added later"}
         for name, arguments in {
@@ -505,7 +513,7 @@ class Check(level_1.Check):
             "for another website": agent.sign(CREATE, order, claims={"aud": "https://other.example" + WELL_KNOWN}),
         }.items():
             reply = self.note(agent, self.call(CREATE, arguments))
-            if reply.code != "pop_proof_invalid":
+            if not reply.refused("pop_proof_invalid"):
                 self.fail("proof-checked", f"{CREATE}, {name}: {reply}")
 
     def check_rivals(self, order, made):
@@ -546,13 +554,13 @@ class Check(level_1.Check):
         elif credential in json.dumps(found.content):
             self.fail("look-up", "the answer holds the credential, which belongs only in the answer to the booking")
         again = self.call(GET, signed)
-        if again.code != "pop_proof_replayed":
+        if not again.refused("pop_proof_replayed"):
             self.fail("proof-once", str(again))
 
         bare = agent.sign(GET, asked, credential=credential)
         del bare["_meta"]["usp"]["authorization"]["proof"]
         reply = self.call(GET, bare)
-        if reply.code not in NO_PROOF:
+        if not reply.refused(*NO_PROOF):
             self.fail("proof-missing", f"{GET} with only the credential: {reply}")
         for name, false in {
             "for another tool": {"claims": {"usp_m": CANCEL}},
@@ -566,18 +574,18 @@ class Check(level_1.Check):
             "with the name of another curve": {"header": {"jwk": {**agent.jwk, "crv": "X448"}}},
         }.items():
             reply = self.call(GET, agent.sign(GET, asked, credential=credential, **false))
-            if reply.code != "pop_proof_invalid":
+            if not reply.refused("pop_proof_invalid"):
                 self.fail("proof-checked", f"{GET}, {name}: {reply}")
 
         reply = self.ask(self.agent(), GET, asked, credential=credential)
-        if reply.code != "pop_key_mismatch":
+        if not reply.refused("pop_key_mismatch"):
             self.fail("proof-key", str(reply))
         reply = self.ask(agent, GET, asked, credential=credential, profile=self.profile + "?other")
-        if not reply.code or not reply.protocol:
+        if not reply.refused():
             self.fail("one-profile", str(reply))
         unknown = self.ask(agent, GET, {"booking_id": level_1.UNKNOWN}, credential=credential)
         others = [unknown] + ([self.ask(agent, GET, {"booking_id": rival}, credential=credential)] if rival else [])
-        if not all(reply.code and reply.protocol for reply in others) or len({reply.code for reply in others}) > 1:
+        if not all(reply.refused() for reply in others) or len({reply.code for reply in others}) > 1:
             self.fail("one-booking", f"a booking that does not exist: {unknown}; that of another agent: {others[-1]}")
 
     def check_cancel(self, agent, made, service, slot):
@@ -589,7 +597,7 @@ class Check(level_1.Check):
             return
         self.booked.pop(number, None)
         found = self.ask(agent, GET, asked, credential=credential)
-        # USP lets a provider end the credential with the booking.
+        # The credential may end with the booking: USP asks for that in section 10.1.6.
         if not found.protocol and found.booking.get("status") != "canceled":
             self.fail("cancel", f"afterwards the status is {found.booking.get('status')!r}")
         again = self.ask(agent, CANCEL, asked, credential=credential, repeat=str(uuid.uuid4()))

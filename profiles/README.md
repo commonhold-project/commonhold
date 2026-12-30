@@ -20,7 +20,7 @@ Rules for every profile in this project:
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
 
-**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.2, says what is needed on levels 0 and 1 and how it is checked.
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.3, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
@@ -150,7 +150,7 @@ The adapter refuses requests in the earlier revision 2025-11-25 without a login,
 
 ### Level 2 in outline
 
-Everything in this section was read, and the booking plugin tried, on 2026-12-30. A [WordPress plugin](small-provider/wordpress/level-2.md) for trying out covers a part of the second step below. The [draft of the profile](small-provider/profile.md) does not cover level 2.
+Everything in this section was read, and the booking plugin tried, on 2026-12-30. The second step below, without moving a booking, is [level 2 of the draft](small-provider/profile.md#level-2). A [WordPress plugin](small-provider/wordpress/level-2.md) for test websites implements it.
 
 **What it adds.** Level 1 says which times are free. Level 2 lets an agent take one of them for a person, and later look up, move or cancel the booking. This outline is about appointments. The sale of goods has not been examined for it.
 
@@ -164,7 +164,7 @@ Everything in this section was read, and the booking plugin tried, on 2026-12-30
 
 Handing over is the smallest step: the agent needs no proof of who it is, and payment and legal information stay on the provider's page. It cannot be required yet. Permalinks fill in a cart or a checkout, and their use for appointments is an [open proposal](https://github.com/Universal-Commerce-Protocol/ucp/issues/1037) from 2026-11-04 without an answer so far.
 
-The proposal for this profile is therefore to start with the second step, and to add the first when a specification that covers appointments is released.
+The profile therefore starts with the second step. The first can be added when a specification that covers appointments is released.
 
 **Who is asking.** USP requires proof of who is asking for every booking. Section 10.1.6 of its [specification](https://github.com/wix/universal-scheduling-protocol/blob/master/specification.md) names agents of a single person as the reason. These are the ways that matter here:
 
@@ -215,6 +215,7 @@ Each booking in LatePoint has an address where the customer can see it without a
 5. *Where does the person see what will be booked, and agree to it?* In the agent or at the provider (`GAP-UI-03`).
 6. *What does the person keep as proof?* USP returns the booking, but no signed receipt was found in it (`GAP-UI-03`).
 7. *Which data does the provider need?* USP requires first name, last name and email address for every booking. Not every appointment needs all three.
+8. *How does an agent without an account learn that the business refused its booking?* USP says in section 10.1.6 that the credential ends when a booking is cancelled, and it requires one, or an equivalent check, to look the booking up. The plugin keeps the credential usable until the appointment, which departs from USP.
 
 ## User-owned agent
 

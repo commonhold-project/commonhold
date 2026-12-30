@@ -66,14 +66,14 @@ class Bookable(Salon):
         super().__init__(alter)
         self.faults, self.mode, self.lock = set(faults), mode, threading.RLock()
         self.pages[FILE] = usp_file()
-        self.cache = "public, max-age=3600"
+        self.kind, self.cache = "application/json", "public, max-age=3600"
         for service in self.services:
             service["policies"]["confirmation_mode"] = mode
         self.bookings, self.used, self.repeated, self.profiles, self.customers = {}, set(), {}, {}, {KNOWN}
 
     def look(self, url):
         headers = Message()
-        headers["Cache-Control"] = self.cache
+        headers["Content-Type"], headers["Cache-Control"] = self.kind, self.cache
         try:
             return 200, headers, self.read(url)[0]
         except check.Unreadable:
@@ -95,7 +95,7 @@ class Bookable(Salon):
             changed = self.alter(name, body["params"]["arguments"], content)
             return 200, {"result": {"structuredContent": content if changed is None else changed, "content": []}}
         except Refusal as refusal:
-            if refusal.protocol:
+            if refusal.protocol and "soft" not in self.faults:
                 return 200, {"error": {"code": -32001, "message": "no", "data": {"code": refusal.code, **refusal.more}}}
             messages = [{"type": "error", "code": refusal.code, "content": "no"}]
             return 200, {"result": {"structuredContent": {"usp": {}, "messages": messages}, "content": []}}
@@ -273,10 +273,12 @@ def rule(path, value):
     return make
 
 
-def cached(value):
+def served(**headers):
+    """A change to the headers of the file that says how to book."""
+
     def make():
         salon = Bookable()
-        salon.cache = value
+        vars(salon).update(headers)
         return salon
 
     return make
@@ -309,19 +311,20 @@ FAILING = [
     ("usp-file", page(FILE, ("usp", "business", "timezone"), "+01:00")),
     ("usp-file", page(FILE, ("authorization",), DELETE)),
     ("usp-file", page(FILE, POLICY, ["platform_key_pop"])),
-    ("usp-file", cached("no-store")),
-    ("usp-file", cached("public, max-age=30")),
+    ("usp-file", served(cache="no-store")),
+    ("usp-file", served(cache="public, max-age=30")),
+    ("usp-file", served(kind="text/plain")),
     ("booking-tools", faulty(CANCEL)),
     ("booking-tools", answer("booking tools", (4, "inputSchema", "required"), ["service_id", "customer_number"])),
     ("booking-marked", faulty("all-reading")),
     ("booking-marked", answer("booking tools", (5, "annotations"), {})),
     ("booking-marked", answer("booking tools", (6, "annotations"), {"destructiveHint": False})),
-    ("service", rule(("id",), "s9")),
-    ("service", rule(("policies", "payment_timing"), "at_booking")),
-    ("service", rule(("channel", "type"), "at_buyer_location")),
-    ("service", rule(("policies", "cancellation"), {"allowed": False})),
-    ("free-times", lambda: Full()),
-    ("free-times", answer("usp_availability_query", ("business_timezone",), "+01:00")),
+    ("test-service", rule(("id",), "s9")),
+    ("test-service", rule(("policies", "payment_timing"), "at_booking")),
+    ("test-service", rule(("channel", "type"), "at_buyer_location")),
+    ("test-service", rule(("policies", "cancellation"), {"allowed": False})),
+    ("test-times", lambda: Full()),
+    ("test-times", answer("usp_availability_query", ("business_timezone",), "+01:00")),
     ("booking", answer(CREATE, BOOKING, DELETE)),
     ("booking", answer(CREATE, ("usp",), DELETE)),
     ("booking", answer(CREATE, (*BOOKING, "service_name"), DELETE)),
@@ -351,6 +354,7 @@ FAILING = [
     ("proof-missing", faulty("no-proof")),
     ("proof-missing", faulty("bearer")),
     *[("proof-checked", faulty(f"any-{what}")) for what in ("typ", "alg", "curve", "signature", "website", "tool", "arguments", "credential", "time")],
+    ("proof-checked", faulty("soft")),
     ("proof-once", faulty("any-number")),
     ("proof-key", faulty("any-key")),
     ("one-booking", faulty("any-booking")),
@@ -369,6 +373,7 @@ ALSO = {
     "double": {"simultaneous", "time-freed"},
     "no-lock": {"repeat"},
     "still-booked": {"time-freed"},
+    "soft": {"repeat", "proof-missing", "proof-once", "proof-key", "one-booking", "one-profile"},
 }
 
 

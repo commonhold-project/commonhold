@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests. The only code so far is the generator, the check and the WordPress plugin for level 0 in `profiles/small-provider/`; there is no build.
+Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests. The only code so far is in `profiles/small-provider/`: the generator, the check and a WordPress plugin for level 0, and a second WordPress plugin for level 1. There is no build.
 
 "Commonhold" is the name of the project. "Agent web" and "agentic web" name the field, not the project.
 
@@ -28,7 +28,7 @@ Do not start on the reference user agent of stage 3 before the exit criterion of
 
 ## Commands
 
-There is nothing to build. The level 0 tools have tests: `cd profiles/small-provider && python3 -m unittest`. They use only Python's standard library; keep it that way. The WordPress plugin has its own: `php profiles/small-provider/wordpress/test.php`. The fields they write and check are the table under "Proposed fields" in `profiles/README.md`; change both together.
+There is nothing to build. The level 0 tools have tests: `cd profiles/small-provider && python3 -m unittest`. They use only Python's standard library; keep it that way. The WordPress plugins have their own: `php profiles/small-provider/wordpress/test.php` for level 0 and `test-level-1.php` in the same folder for level 1. The fields they write and check are the table under "Proposed fields" in `profiles/README.md`; change both together.
 
 Three checks run on pull requests:
 

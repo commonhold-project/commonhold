@@ -1,6 +1,6 @@
 # Tools for level 0
 
-Two programs for level 0 of the [small-provider profile](../README.md#level-0-in-outline). `generate.py` writes the files from an existing website, `check.py` checks them. For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead. The profile is an outline, so the fields are a proposal and can change.
+Two programs for level 0 of the [small-provider profile](../README.md#level-0-in-outline). `generate.py` writes the files from an existing website, `check.py` checks them. For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead, and [another](wordpress/level-1.md) for level 1. The profile is an outline, so the fields are a proposal and can change.
 
 Both need Python 3.11 or later and nothing else. They read public HTTPS addresses only, at most 40 documents, use no proxy and stop after two minutes. Addresses with `salon.example` are placeholders; `--dir example` runs a program on the [example](example/) in this folder.
 

@@ -121,7 +121,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. Planned is a reference endpoint for levels 1 and 2.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. A [second plugin](small-provider/wordpress/level-1.md) is a first endpoint for level 1. One for level 2 is planned.
 
 **Open questions:**
 
@@ -148,21 +148,20 @@ UCP is setting up a [council for local services](https://github.com/Universal-Co
 
 **The entry.** The catalogue of level 0 gets a second entry of type `application/mcp-server-card+json`. It points to a [Server Card](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md), which says where the endpoint is. The card does not list the tools. Server Cards are [listed as beta](https://modelcontextprotocol.io/extensions/overview).
 
-**What was tried.** WordPress 7.2 with the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) 0.7.4 and the four USP tools. They answered without a login to requests in revision 2026-07-28, and the answers matched the schemas that USP publishes. No server had to be written. The free times were computed from the opening hours of level 0 and one invented booking, not taken from a booking system.
+**What was tried.** WordPress 7.2 with the official [MCP Adapter](https://github.com/WordPress/mcp-adapter) 0.7.4 and the booking plugin [LatePoint](https://wordpress.org/plugins/latepoint/) 5.7.13. No server had to be written: a [small plugin](small-provider/wordpress/level-1.md) puts LatePoint's answers into the form of USP. They matched the schemas that USP publishes, and the free times were the same as in LatePoint's own booking form. Services, staff and one booking were invented.
 
-USP requires more about a service than level 0 holds: how long it takes, where it is provided, and the rules for cancelling, rescheduling, confirming and paying. In the trial these were invented too.
+USP requires more about a service than level 0 holds: how long it takes, where it is provided, and the rules for cancelling, rescheduling, confirming and paying. LatePoint has all of these except the place.
 
-Requests in the earlier revision 2025-11-25 were refused without a login, because the adapter ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. So at present this set-up is correct but out of reach for the assistants that most people use.
+The adapter refuses requests in the earlier revision 2025-11-25 without a login, because it ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. A session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) in that revision, so the plugin answers these requests itself and stores nothing. The official MCP client for Python could then ask without a login. No assistant has been tried.
 
 **Open questions:**
 
 1. *Is USP settled enough to build on?* It is a draft by one company, and the council may change it (`GAP-SEM-01`). For stock and for the price of a certain job, no candidate has been examined yet.
 2. *Does a provider have to show every free time?* Small providers may not want to. An [open proposal in UCP](https://github.com/Universal-Commerce-Protocol/ucp/issues/1034) suggests a few recommended times and a yes or no to a time the customer asks for.
 3. *How is the endpoint found?* USP expects a file of its own at `/.well-known/usp`, or an entry in the one of UCP. Level 0 uses the AI Catalog. A provider should not have to maintain both by hand.
-4. *Where does the answer come from?* Usually from a booking system that the provider already has. Some booking plugins for WordPress offer functions to agents, but the descriptions read so far are about the owner's own assistant and not about a customer's.
-5. *Are earlier revisions of MCP supported?* Without them the assistants named above cannot ask. In revision 2025-11-25 a session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management), so an endpoint could answer both revisions without storing anything. This has not been tried.
-6. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
-7. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
+4. *What about providers without such a booking system?* Free times computed from opening hours alone would be wrong. Whether an ordinary calendar can be the source has not been examined.
+5. *How does an open endpoint protect itself?* Without a login, limits on the number of requests are the only brake.
+6. *How does an agent know that a tool only reads?* MCP has `readOnlyHint`, on which a client must not rely if it does not trust the server (`GAP-SEM-02`).
 
 ## User-owned agent
 

@@ -4,6 +4,8 @@ A plugin for level 0 of the [small-provider profile](../../README.md#level-0-in-
 
 It is a version for trying out. It is not in the WordPress plugin directory.
 
+A second plugin lets agents ask for free appointments: [level 1 for WordPress](level-1.md).
+
 ## Use
 
 1. Copy the folder [`commonhold-level-0`](commonhold-level-0/) to `wp-content/plugins/`, or upload it as a zip file, and activate the plugin.

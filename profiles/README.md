@@ -44,6 +44,57 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
+**Proposed fields.** The proposal asks for little more than what a provider in the EU has to publish anyway: name, geographic address and electronic contact ([Directive 2000/31/EC](https://eur-lex.europa.eu/eli/dir/2000/31/oj), Article 5), and for services the main features and the price where it is fixed in advance ([Directive 2006/123/EC](https://eur-lex.europa.eu/eli/dir/2006/123/oj), Article 22). A generator should find most of it on the website.
+
+| Field | schema.org term | Needed |
+|---|---|---|
+| Identifier | `@id`, an HTTPS address on the provider's own domain | Always |
+| Kind | `@type`: `Organization`, `LocalBusiness`, `Person` or a more specific type | Always |
+| Name | `name` | Always |
+| Website | `url`, on the same domain | Always |
+| Place | `address` with at least `addressLocality` and `addressCountry` | Always. The street is left to the provider, because it can be a private home |
+| Contact | `email`, `telephone` or `contactPoint` | At least one |
+| Offer | `makesOffer` with a named `itemOffered` | At least one |
+| Price | `price` and `priceCurrency`, or `priceSpecification` | Where the website states a price |
+| Hours | `openingHoursSpecification` for a place, `hoursAvailable` for a service or a contact | Where the website states them |
+| Area | `areaServed` | Where the provider goes to the customer |
+| Registration | `vatID`, `identifier` | Recommended |
+| Languages | `knowsLanguage` | Recommended |
+
+The catalogue entry carries `identifier` in the `urn:air` form with the provider's domain, `displayName`, `updatedAt` and two to five `representativeQueries`. The specifications leave the last three optional.
+
+Two rules apply to all fields. The description says nothing that the website does not say. A price or an hour that changes on the website changes in the description as well, and `updatedAt` with it.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "HairSalon",
+  "@id": "https://salon.example/#business",
+  "name": "Example Salon",
+  "url": "https://salon.example/",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Berlin",
+    "addressCountry": "DE"
+  },
+  "email": "hello@salon.example",
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+    "opens": "09:00",
+    "closes": "18:00"
+  },
+  "makesOffer": {
+    "@type": "Offer",
+    "itemOffered": { "@type": "Service", "name": "Haircut, short hair" },
+    "price": "32.00",
+    "priceCurrency": "EUR"
+  }
+}
+```
+
+The coffee roaster mentioned below has all fields of the description that are always needed except an offer; its catalogue lists the products in a separate entry, as plain JSON. Its entry has no `updatedAt`.
+
 **What registries do with it.** Five public registries that offer ARD's search were asked through their own interfaces.
 
 | Registry | Entries of type `application/ld+json` |
@@ -74,7 +125,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 1. *Is a signature required on level 0?* A file fetched from the provider's own domain over HTTPS already shows where it comes from. A signature helps when an index passes on a copy. It costs the provider a key to keep and a file to renew before it expires.
 2. *Is the description a file of its own or part of the catalogue?* AI Catalog allows both. One file is simpler to host; two files let the website keep the description it may already have.
-3. *Which fields are required?* Services, prices and opening hours have schema.org terms. No terms were found for deposits and cancellation (`GAP-SEM-01`).
+3. *Are these the right fields?* No schema.org terms were found for deposits, for cancellation (`GAP-SEM-01`) or for a price on request.
 4. *What about builders without `/.well-known/`?* On Wix only the `<link>` element is left, with the catalogue at another address. ARD requires every consumer to follow that element. Whether the registries do has not been checked. Jimdo, IONOS and Strato have not been checked at all.
 5. *Who acts on such an entry?* Registries list it. Whether any agent answers a person with it is not known.
 6. *In which languages does a provider write `representativeQueries`?* The two queries above suggest that it matters, but they are not a test.

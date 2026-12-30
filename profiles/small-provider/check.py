@@ -16,11 +16,13 @@ import argparse
 import http.client
 import ipaddress
 import json
+import os
 import re
 import socket
 import ssl
+import subprocess
 import sys
-import threading
+import traceback
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -29,11 +31,13 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 LIMIT = 2_000_000  # bytes per document
-PAGES = 20  # pages of the website to compare with
+PAGES = 8  # pages of the website to read, with the home page
+LINKED = 20  # further pages to read because the description links to them
 TIMEOUT = 15  # seconds without an answer
 DEADLINE = 120  # seconds for the whole check
 REQUESTS = 40  # documents for the whole check
 CONTEXT = ssl.create_default_context()
+WORKER = "LEVEL_0_WORKER"  # set in the process that does the work
 WELL_KNOWN = ("/.well-known/ai-catalog.json", "/.well-known/ard.json")
 RELATIONS = {"ai-catalog", "ard"}
 
@@ -171,10 +175,11 @@ class Folder:
 
 
 class Page(HTMLParser):
-    """The visible text of a page, its contact links and its catalogue link."""
+    """The visible text of a page, its links and its catalogue link."""
 
-    def __init__(self, html):
+    def __init__(self, html, url=None):
         super().__init__()
+        self.url, self.links, self.label = url, [], None
         self.skipping, self.words, self.catalogues = 0, [], []
         try:
             self.feed(html)
@@ -188,22 +193,29 @@ class Page(HTMLParser):
             self.skipping += 1
         if tag == "link" and RELATIONS & set(attrs.get("rel", "").lower().split()):
             self.catalogues.append(attrs.get("href", ""))
-        if tag == "a" and attrs.get("href", "").lower().startswith(("mailto:", "tel:")):
-            self.words.append(attrs["href"].split(":", 1)[1])
+        if tag == "a" and attrs.get("href"):
+            self.label = []
+            self.links.append((attrs["href"], self.label))
+            if attrs["href"].lower().startswith(("mailto:", "tel:")):
+                self.words.append(attrs["href"].split(":", 1)[1])
 
     def handle_endtag(self, tag):
         if tag in ("script", "style", "template") and self.skipping:
             self.skipping -= 1
+        if tag == "a":
+            self.label = None
 
     def handle_data(self, data):
         if not self.skipping:
             self.words.append(data)
+            if self.label is not None:
+                self.label.append(data)
 
 
 def links_in_header(values):
     """The catalogue addresses in HTTP Link headers."""
     for value in values:
-        for target, parameters in re.findall(r"<([^>]*)>([^<]*)", value):
+        for target, parameters in re.findall(r"<([^<>]*)>([^<]*)", value):
             relation = re.search(r'rel\s*=\s*"?([^";,]+)', parameters, re.I)
             if relation and RELATIONS & set(relation.group(1).lower().split()):
                 yield target
@@ -217,6 +229,39 @@ def parse(text):
         return dict(pairs)
 
     return json.loads(text, object_pairs_hook=unique)
+
+
+# Words in the address or the text of a link that lead to contact details, prices
+# or services, in a few languages. Other pages are read after these.
+TELLING = re.compile(
+    r"impressum|imprint|legal|kontakt|contact|contatti|about|ueber|über|preis|price|pricing|tarif|prix|prezzi|"
+    r"precio|prijs|leistung|angebot|service|servizi|servicio|dienst|offer|prestation",
+    re.I,
+)
+
+def read_website(source, website, kind=None):
+    """The home page and the most telling pages that it links to."""
+    kind = kind or Page
+    text, address, _ = source.read(website)
+    pages = [kind(text, address)]
+    found = {}
+    for href, label in pages[0].links:
+        try:
+            url = urljoin(address, href).split("#")[0]
+            path = urlsplit(url).path
+        except ValueError:
+            continue
+        if domain(url) == domain(address) and not re.search(r"\.(?!html?$|php$|aspx?$)\w{2,5}$", path):
+            found[url] = found.get(url) or bool(TELLING.search(path + " " + " ".join(label)))
+    found.pop(address, None)
+    for url in sorted(found, key=lambda url: not found[url])[: PAGES - 1]:
+        try:
+            text, final, _ = source.read(url)
+        except Unreadable:
+            continue
+        if domain(final) == domain(address) and final not in [page.url for page in pages]:
+            pages.append(kind(text, final))
+    return pages
 
 
 # --- Comparing with the website ---------------------------------------------
@@ -242,6 +287,11 @@ def domain(url):
     except ValueError:
         return None
     return host.removeprefix("www.") if parts.scheme == "https" and host else None
+
+
+def printable(text):
+    """A text from a stranger's file, so that it cannot control the terminal."""
+    return "".join(c if c.isprintable() else "\N{REPLACEMENT CHARACTER}" for c in str(text))
 
 
 def plain(text):
@@ -285,7 +335,7 @@ def shows_time(text, value):
     return any(re.search(pattern, text, re.I) for pattern in patterns)
 
 
-MONEY = re.compile(r"(?:€|£|\$|\bEUR|\bCHF|\bUSD|\bGBP)\s*\d|\d\s*(?:€|£|EUR\b|CHF\b|USD\b|GBP\b)")
+MONEY = re.compile(r"(?:€|£|\$|\bEUR|\bCHF|\bUSD|\bGBP)\s*\d|\d\s*(?:€|£|EURO?\b|[Ee]uro\b|CHF\b|USD\b|GBP\b)")
 
 
 # --- The check --------------------------------------------------------------
@@ -305,9 +355,7 @@ class Check:
     def fail(self, requirement, detail=""):
         level = "error" if requirement in ERRORS else "warning"
         assert requirement in ERRORS or requirement in WARNINGS
-        # The detail can quote a stranger's file, so it must not control the terminal.
-        detail = "".join(c if c.isprintable() else "\N{REPLACEMENT CHARACTER}" for c in detail)
-        self.findings.append((level, requirement, detail))
+        self.findings.append((level, requirement, printable(detail)))
 
     def run(self):
         try:
@@ -316,8 +364,7 @@ class Check:
             self.fail("website", str(error))
             return self.findings
         self.domain = domain(self.website)
-        page = Page(html)
-        found = self.find_catalogue([*links_in_header(headers), *page.catalogues])
+        found = self.find_catalogue([*links_in_header(headers), *Page(html).catalogues])
         if not found:
             return self.findings
         entries, address = found
@@ -325,9 +372,10 @@ class Check:
         if not candidates:
             self.fail("entry", f"in {address}")
             return self.findings
+        text = " ".join(page.text for page in read_website(self.source, self.website))
         # A catalogue can list other data in this format. The provider's own
         # entry is the one that comes closest to the profile.
-        results = [self.check_entry(entry, address, page) for entry in candidates]
+        results = [self.check_entry(entry, address, text) for entry in candidates]
         self.findings += min(results, key=weight)
         return self.findings
 
@@ -351,7 +399,7 @@ class Check:
         self.fail("catalogue", "; ".join(problems))
         return None
 
-    def check_entry(self, entry, address, page):
+    def check_entry(self, entry, address, text):
         part = Check(self.website, self.source, self.now)
         part.domain = self.domain
         part.check_listing(entry)
@@ -362,7 +410,7 @@ class Check:
                 one = Check(self.website, self.source, self.now)
                 one.domain = self.domain
                 one.check_description(node)
-                one.compare(node, page)
+                one.compare(node, text)
                 results.append(one.findings)
             part.findings += min(results, key=weight)
         return part.findings
@@ -428,15 +476,14 @@ class Check:
             if not as_list(hours.get("dayOfWeek")) or not all(map(is_time, times)):
                 self.fail("hours", f"found {hours.get('dayOfWeek')!r} {' to '.join(times)}")
 
-    def compare(self, node, page):
+    def compare(self, node, text):
         """Whether the description says only what the website says.
 
-        Only pages that the description links to are read. A page that builds its
-        text with a script looks empty here, so a difference is a warning.
+        Not every page is read, and a page that builds its text with a script
+        looks empty here, so a difference is a warning.
         """
-        text = page.text
         addresses = [node.get("url"), *(offer.get("url") for offer in objects(node.get("makesOffer")))]
-        for address in list(dict.fromkeys(filter(filled, addresses)))[:PAGES]:
+        for address in list(dict.fromkeys(filter(filled, addresses)))[:LINKED]:
             if domain(address) == self.domain and address != self.website:
                 try:
                     text += " " + Page(self.source.read(address)[0]).text
@@ -507,6 +554,24 @@ def is_time(value):
     return bool(re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?", value))
 
 
+def within_deadline(main):
+    """Run a program in a process of its own, which can be stopped at any point.
+
+    A server can answer slowly for ever, and a document can keep a parser busy.
+    """
+    if os.environ.get(WORKER):
+        try:
+            return main()
+        except Exception:
+            traceback.print_exc()
+            return 2
+    try:
+        return subprocess.run([sys.executable, *sys.argv], env={**os.environ, WORKER: "1"}, timeout=DEADLINE).returncode
+    except subprocess.TimeoutExpired:
+        print(f"stopped: it took longer than {DEADLINE} seconds", file=sys.stderr)
+        return 2
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("website", help="address of the website, starting with https://")
@@ -514,15 +579,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="print the findings as JSON")
     options = parser.parse_args()
     source = Folder(options.dir, options.website) if options.dir else Web()
-    # A server can answer slowly for ever, so the check runs beside this thread.
-    results = []
-    worker = threading.Thread(target=lambda: results.append(Check(options.website, source).run()), daemon=True)
-    worker.start()
-    worker.join(DEADLINE)
-    if not results:
-        print("stopped: " + ("the check took too long" if worker.is_alive() else "the check failed"), file=sys.stderr)
-        return 2
-    findings = results[0]
+    findings = Check(options.website, source).run()
     errors = sum(level == "error" for level, _, _ in findings)
     if options.json:
         print(json.dumps([dict(zip(("level", "requirement", "detail"), f)) for f in findings], indent=2))
@@ -535,4 +592,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(within_deadline(main))

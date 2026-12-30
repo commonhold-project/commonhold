@@ -3,6 +3,9 @@
 
 import copy
 import json
+import subprocess
+import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -153,6 +156,13 @@ class Variants(unittest.TestCase):
         self.assertEqual(names(run(pages)), {"catalogue"})
         self.assertEqual(run(pages, ['</a>; rel="other", </catalogue.json>; rel="ai-catalog"']), [])
 
+    def test_contact_details_on_another_page(self):
+        pages = example()
+        pages[SITE] = pages[SITE].replace('<a href="mailto:hello@salon.example">Write to us</a>', '<a href="/imprint">Imprint</a>')
+        self.assertEqual(names(run(pages)), {"contact-on-website"})
+        pages[SITE + "imprint"] = "<p>hello@salon.example</p>"
+        self.assertEqual(run(pages), [])
+
     def test_other_entries_of_the_same_type(self):
         pages = example()
         entry = pages[CATALOGUE]["entries"][0]
@@ -220,6 +230,17 @@ class Reading(unittest.TestCase):
             self.assertEqual(fetch.call_count, check.REQUESTS)
             with self.assertRaises(check.Unreadable):
                 web.read(SITE + "one-more")
+
+    def test_work_that_hangs_or_fails_is_stopped(self):
+        # The first one keeps a regular expression busy, which stops all threads of a process.
+        for work, status in [('re.match("(a+)+$", "a" * 60 + "b")', 2), ("1 / 0", 2), ("7", 7)]:
+            with self.subTest(work=work), tempfile.TemporaryDirectory() as folder:
+                program = Path(folder) / "program.py"
+                program.write_text(
+                    f"import re, sys\nsys.path.insert(0, {str(HERE)!r})\nimport check\ncheck.DEADLINE = 2\n"
+                    f"sys.exit(check.within_deadline(lambda: {work}))\n"
+                )
+                self.assertEqual(subprocess.run([sys.executable, program], capture_output=True).returncode, status)
 
     def test_folder_does_not_leave_the_website(self):
         source = check.Folder(HERE / "example", SITE)

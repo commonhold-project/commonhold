@@ -38,7 +38,7 @@ Sources for each statement are in [docs/landscape.md](docs/landscape.md) and [do
 | [Reference architecture](docs/architecture.md): roles, layers, flows | Draft |
 | [Standards landscape](docs/landscape.md): which specification covers which layer, with status, governance and reported adoption | Draft, dated snapshot |
 | [Gap register](docs/gaps.md): what no specification covers, with evidence and who has scoped it out | Draft |
-| [Profiles](profiles/README.md): conformance profiles composed only from existing specifications, for small providers and for user-owned agents | Planned |
+| [Profiles](profiles/README.md): conformance profiles composed only from existing specifications, for small providers and for user-owned agents | In preparation, starting with small providers |
 | Reference implementations and conformance tests for each profile | Planned |
 
 ## What this project does not do
@@ -105,7 +105,7 @@ flowchart LR
 
 ## Contributing
 
-Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. Confirming that an entry is correct helps just as much; [docs/review.md](docs/review.md) describes how. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
+Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. Confirming that an entry is correct helps just as much; [docs/review.md](docs/review.md) describes how. Comments on the outline of the [small-provider profile](profiles/README.md#small-provider), the next piece of work, are welcome as well. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Licence
 

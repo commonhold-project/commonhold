@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. There is no application code and no build. Profiles with reference implementations and conformance tests are stage 2 of `docs/roadmap.md`; until then every change is a change to Markdown, Mermaid or repository tooling.
+Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. There is no application code and no build yet. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests; until the first of them exists, every change is a change to Markdown, Mermaid or repository tooling.
 
 "Commonhold" is the name of the project. "Agent web" and "agentic web" name the field, not the project.
 
@@ -12,9 +12,11 @@ The project deliberately defines no new wire protocol, agent format, token or le
 
 ## Where the project stands
 
-The project is in stage 1 of `docs/roadmap.md`, the map. The stage ends when every landscape entry has been checked against its primary source in a separate pass after the page was compiled, and the check is recorded in `docs/review.md`. A check by the author's side is enough for that, but it is not a review: `docs/review.md` keeps the two in separate tables, and only a report through the form goes into the review record.
+The project is in stage 2 of `docs/roadmap.md`, the profiles. Work starts with the small-provider profile outlined in `profiles/README.md`. The stage ends when a second, independent implementation of a profile passes its test suite.
 
-When someone asks what to do next or how to help, the answer for now is a review:
+Stage 1, the map, ended with a check of every entry by the author's side, recorded in `docs/review.md`. That check is not a review: no one outside the project has confirmed the map yet. `docs/review.md` keeps the two in separate tables, and only a report through the form goes into the review record. Read an entry against its primary source again before a profile relies on it.
+
+When someone from outside asks how to help, a review is still the most useful answer:
 
 - Take one section or one entry of `docs/landscape.md` that matches the person's expertise, not the whole page.
 - Follow `docs/review.md`. For each entry it asks about status, governance, purpose, reported adoption and source, and about specifications that are missing.
@@ -22,7 +24,7 @@ When someone asks what to do next or how to help, the answer for now is a review
 - Do the check against the primary source: fetch it and quote the passage that confirms or contradicts the entry. Do not confirm an entry from memory. A review done this way counts, as `docs/review.md` says. Show the person the result before it is reported, ask what they know from their own work that the sources do not show, and say in the report that a model helped.
 - Report through the "Landscape review" form in the issue chooser, or open a pull request with the correction and its source.
 
-Do not start on profiles, validators, generators or other tooling before the exit criterion of stage 1 is met. The roadmap says that a stage which does not meet its exit criterion is not followed by the next. If such work is wanted earlier, the roadmap has to change first.
+Do not start on the reference user agent of stage 3 before the exit criterion of stage 2 is met. The roadmap says that a stage which does not meet its exit criterion is not followed by the next. If such work is wanted earlier, the roadmap has to change first.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 # Profiles
 
-Status: planned. Nothing in this directory is normative yet. The outlines below are sketches for discussion.
+Status: in preparation, starting with the small provider. Nothing in this directory is normative yet. The outlines below are sketches for discussion.
 
 ## What a profile is
 

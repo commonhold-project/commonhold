@@ -114,7 +114,7 @@ flowchart LR
     ua -.->|"verify at source"| p1
 ```
 
-1. **Publish.** Each provider publishes a signed manifest under an identifier it controls, normally its own domain. No registration is needed. This is where the system is decentralised.
+1. **Publish.** Each provider publishes a manifest under an identifier it controls, normally its own domain. HTTPS shows that it comes from there; a signature keeps that verifiable when others pass it on. No registration is needed. This is where the system is decentralised.
 2. **Index.** Indexers crawl manifests and answer searches through a common interface. Indexing at scale needs capital and operations, so it will be done by a limited number of parties. The architecture requires that they are interchangeable, not that there are many.
 3. **Select.** The user agent queries one or more indexers, verifies candidates at the source and chooses according to the person's interests. This is where neutrality is enforced: an agent that can switch indexers is not bound to any one ranking.
 
@@ -205,7 +205,7 @@ Participation is graded, so that a provider can start with files and add behavio
 
 | Level | What the provider runs | What agents can do |
 |---|---|---|
-| 0 · Described | Static, signed manifest files on its own domain, next to its existing website. | Find the provider, read who it is and what it offers. |
+| 0 · Described | Static manifest files on its own domain, next to its existing website. A signature is recommended, not required. | Find the provider, read who it is and what it offers. |
 | 1 · Queryable | One stateless endpoint with read-only capabilities and no login. | Ask structured questions: catalogue, prices, opening hours, availability. |
 | 2 · Transactional | Authenticated capabilities, offers and receipts, optional presentation. | Book, order and pay on the person's behalf. |
 
@@ -280,14 +280,14 @@ A blockchain is not required for any of it. The table states what each need requ
 
 | Need | Sufficient without a ledger | What a ledger adds |
 |---|---|---|
-| Authenticity of messages, manifests and mandates | Digital signatures (JWS, HTTP Message Signatures, VC Data Integrity) | Nothing |
+| Authenticity of messages, manifests and mandates | Digital signatures (JWS, HTTP Message Signatures, VC Data Integrity); HTTPS for a file read directly at its own domain | Nothing |
 | Global names and key discovery | DNS and web PKI, `.well-known`, identifiers of the `did:web` class, Agent Name Service | Something only where independence from DNS and certificate authorities is a hard requirement |
 | Key history and audit trail | Transparency logs with witnesses | Little; at most an anchor for a hash |
 | Delegation and revocation | The OAuth family, signed mandates, capability tokens, short-lived tokens | Nothing |
 | Reputation and resistance to fake identities | Attributable attestations, verified accounts, eID | So far the evidence is negative |
 | Payment between strangers without card onboarding | Card-network agent programmes, if both sides are enrolled | Plausible: stablecoin settlement |
 
-The table is a synthesis of the sources in [landscape.md](landscape.md). No direct comparison of cost or latency was found, and the arguments of ledger proponents were not collected. The position that follows from it: signatures everywhere, domain-anchored identifiers by default, transparency logs for registries and audit, and stablecoin settlement as one pluggable rail among several.
+The table is a synthesis of the sources in [landscape.md](landscape.md). No direct comparison of cost or latency was found, and the arguments of ledger proponents were not collected. The position that follows from it: signatures on everything that is passed on or has to be proved later, domain-anchored identifiers by default, transparency logs for registries and audit, and stablecoin settlement as one pluggable rail among several.
 
 ## Threat model
 

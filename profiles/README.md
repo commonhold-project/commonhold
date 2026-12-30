@@ -22,7 +22,7 @@ Rules for every profile in this project:
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
-| 0 · Described | Static, signed manifest files on its own domain. No server logic. | AI Catalog with the discovery terms of ARD, a schema.org description, `did:web` signatures | `GAP-COM-01`, `GAP-DISC-02` |
+| 0 · Described | Static manifest files on its own domain, preferably signed. No server logic. | AI Catalog with the discovery terms of ARD, a schema.org description, optionally `did:web` signatures | `GAP-COM-01`, `GAP-DISC-02` |
 | 1 · Queryable | One stateless endpoint with read-only capabilities and no login. | MCP (stateless HTTP) with an MCP Server Card, or A2A with an Agent Card; capability classes | `GAP-COM-01`, `GAP-SEM-02` |
 | 2 · Transactional | Authenticated capabilities, offers, receipts and optional presentation. | OAuth 2.1 as profiled by MCP, UCP where it fits, MCP Apps or A2UI | `GAP-SEM-01`, `GAP-TXN-02`, `GAP-UI-01` |
 
@@ -42,6 +42,8 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **The signature.** AI Catalog defines a profile that signs an entry or the whole catalogue with a key published in the provider's `did:web` document. All of it is static files.
 
+A signature is recommended on level 0, not required. A file read from the provider's own domain over HTTPS already shows where it comes from, and a signature costs the provider a key to keep and a file to renew before it expires. What a signature adds is that a copy can be trusted. Without one, a user agent that gets the entry from an index reads the provider's own file before it relies on it.
+
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
@@ -50,7 +52,7 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **Open questions:**
 
-1. *Is a signature required on level 0?* A file fetched from the provider's own domain over HTTPS already shows where it comes from. A signature helps when an index passes on a copy. It costs the provider a key to keep and a file to renew before it expires.
+1. *From which level is a signature required?* Level 2 involves orders and payment, and receipts have to be signed there in any case. Level 1 is open.
 2. *Is the description a file of its own or part of the catalogue?* AI Catalog allows both. One file is simpler to host; two files let the website keep the description it may already have.
 3. *Which fields are required?* Services, prices and opening hours have schema.org terms. No terms were found for deposits and cancellation (`GAP-SEM-01`).
 4. *Can small providers host these files?* It has not been checked which site builders and hosts allow a file under `/.well-known/`, a `<link>` element in the page head or a JSON file of the provider's own.

@@ -102,43 +102,11 @@ class Web(check.Web):
 
     def post(self, url, body, headers):
         with self.asking.open(urllib.request.Request(url, body, headers), timeout=check.TIMEOUT) as response:
-            return self.receive(url, response)
-
-    @staticmethod
-    def receive(url, response):
-        text = response.read(check.LIMIT + 1)
-        if len(text) > check.LIMIT:
-            raise Unreadable(f"{url}: the answer is larger than {check.LIMIT} bytes")
-        return response.status, response.headers, text.decode("utf-8", "replace")
+            return check.receive(url, response)
 
 
-class Local(Web):
-    """Sends the requests for one website to a server on this computer."""
-
-    def __init__(self, website, address):
-        super().__init__()
-        self.host, self.address = urlsplit(website).netloc, address
-
-    def exchange(self, method, url, body=None, headers=None):
-        parts = urlsplit(url)
-        if parts.scheme != "https" or parts.netloc != self.host:
-            raise Unreadable(f"{url} is not part of the website")
-        connection = http.client.HTTPConnection(self.address, timeout=check.TIMEOUT)
-        try:
-            path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
-            connection.request(method, path, body, {"Host": self.host, "X-Forwarded-Proto": "https", **(headers or {})})
-            return self.receive(url, connection.getresponse())
-        finally:
-            connection.close()
-
-    def fetch(self, url):
-        try:
-            status, headers, text = self.exchange("GET", url)
-        except (http.client.HTTPException, OSError, ValueError) as error:
-            raise Unreadable(f"{url}: {error}") from error
-        if status != 200:
-            raise Unreadable(f"{url}: HTTP status {status}")
-        return text, url, headers.get_all("Link") or []
+class Local(check.Local, Web):
+    """Asks the questions of a server on this computer too."""
 
     def post(self, url, body, headers):
         return self.exchange("POST", url, body, headers)
@@ -379,6 +347,8 @@ class Check(check.Check):
     def read_card(self, entry, address):
         """The address of the endpoint."""
         try:
+            if "data" in entry and "url" in entry:
+                raise ValueError("the entry has both data and url")
             if "data" in entry:
                 card = entry["data"]
             else:

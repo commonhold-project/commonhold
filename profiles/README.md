@@ -20,7 +20,7 @@ Rules for every profile in this project:
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
 
-**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.1, says what is needed on levels 0 and 1 and how it is checked.
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.2, says what is needed on levels 0 and 1 and how it is checked.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|

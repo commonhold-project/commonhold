@@ -227,6 +227,7 @@ FAILING = [
     ("entry-updated", page(CATALOGUE, (*ADDED, "updatedAt"), "today")),
     ("entry-queries", page(CATALOGUE, (*ADDED, "representativeQueries"), ["one"])),
     ("card", page(CATALOGUE, (*ADDED, "url"), DELETE)),
+    ("card", page(CATALOGUE, (*ADDED, "data"), SERVER_CARD)),
     ("card", page(None, (CARD,), DELETE)),
     ("card", page(None, (CARD,), "[]")),
     ("card", page(CARD, ("name",), DELETE)),
@@ -438,6 +439,7 @@ class Reading(unittest.TestCase):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             source = level_1.Local(SITE, f"127.0.0.1:{server.server_port}")
             self.assertEqual(level_1.Check(SITE, source, NOW).run(), [])
+            self.assertEqual(check.Check(SITE, check.Local(SITE, source.address), NOW).run(), [])
             with self.assertRaisesRegex(check.Unreadable, "not part of the website"):
                 source.ask("https://other.example/mcp", {}, {})
             server.shutdown()

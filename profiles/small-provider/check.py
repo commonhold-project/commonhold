@@ -8,8 +8,10 @@ agrees with the website. It does not verify signatures.
 
     python3 check.py https://salon.example/
     python3 check.py https://salon.example/ --dir example
+    python3 check.py https://salon.example/ --local 127.0.0.1:8080
 
-The second form reads the files of the website from a folder.
+The second form reads the files of the website from a folder, the third from a
+server on your own computer.
 """
 
 import argparse
@@ -63,7 +65,7 @@ ERRORS = {
     "contact": "There is an email, a telephone or a contactPoint with one of them.",
     "offer": "There is an offer with a named itemOffered.",
     "price": "A price is a plain number with a currency code.",
-    "hours": "Hours have days and times in the form HH:MM.",
+    "hours": "Hours have days or dates, and times in the form HH:MM or none for closed.",
 }
 WARNINGS = {
     "name-on-website": "The name is on the website.",
@@ -155,6 +157,43 @@ class Web:
             return body.decode(charset, "replace"), final, links
         except LookupError:
             return body.decode("utf-8", "replace"), final, links
+
+
+def receive(url, response):
+    """The status, the headers and the text of an answer."""
+    body = response.read(LIMIT + 1)
+    if len(body) > LIMIT:
+        raise Unreadable(f"{url} is larger than {LIMIT} bytes")
+    return response.status, response.headers, body.decode("utf-8", "replace")
+
+
+class Local(Web):
+    """Sends the requests for one website to a server on this computer."""
+
+    def __init__(self, website, address):
+        super().__init__()
+        self.host, self.address = urlsplit(website).netloc, address
+
+    def exchange(self, method, url, body=None, headers=None):
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.netloc != self.host:
+            raise Unreadable(f"{url} is not part of the website")
+        connection = http.client.HTTPConnection(self.address, timeout=TIMEOUT)
+        try:
+            path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
+            connection.request(method, path, body, {"Host": self.host, "X-Forwarded-Proto": "https", **(headers or {})})
+            return receive(url, connection.getresponse())
+        finally:
+            connection.close()
+
+    def fetch(self, url):
+        try:
+            status, headers, text = self.exchange("GET", url)
+        except (http.client.HTTPException, OSError, ValueError) as error:
+            raise Unreadable(f"{url}: {error}") from error
+        if status != 200:
+            raise Unreadable(f"{url}: HTTP status {status}")
+        return text, url, headers.get_all("Link") or []
 
 
 class Folder:
@@ -444,6 +483,8 @@ class Check:
     def read_description(self, entry, address):
         """The schema.org objects at the top of the description."""
         try:
+            if "data" in entry and "url" in entry:
+                raise ValueError("the entry has both data and url")
             if "data" in entry:
                 document = entry["data"]
             else:
@@ -483,7 +524,10 @@ class Check:
                 self.fail("price", f"found {value!r} {currency!r}")
         for hours in opening_hours(node):
             times = [str(hours.get("opens")), str(hours.get("closes"))]
-            if not as_list(hours.get("dayOfWeek")) or not all(map(is_time, times)):
+            # In schema.org, hours without opens mean closed.
+            closed = "opens" not in hours and "closes" not in hours
+            dated = filled(hours.get("validFrom")) and filled(hours.get("validThrough"))
+            if not (as_list(hours.get("dayOfWeek")) or dated) or not (closed or all(map(is_time, times))):
                 self.fail("hours", f"found {hours.get('dayOfWeek')!r} {' to '.join(times)}")
 
     def compare(self, node, text):
@@ -585,10 +629,15 @@ def within_deadline(main):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("website", help="address of the website, starting with https://")
-    parser.add_argument("--dir", help="read the website's files from this folder")
+    place = parser.add_mutually_exclusive_group()
+    place.add_argument("--dir", help="read the website's files from this folder")
+    place.add_argument("--local", metavar="HOST:PORT", help="send every request to this server, over HTTP")
     parser.add_argument("--json", action="store_true", help="print the findings as JSON")
     options = parser.parse_args()
-    source = Folder(options.dir, options.website) if options.dir else Web()
+    if options.dir:
+        source = Folder(options.dir, options.website)
+    else:
+        source = Local(options.website, options.local) if options.local else Web()
     return report(Check(options.website, source), options.json)
 
 

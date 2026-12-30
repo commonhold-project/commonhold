@@ -81,6 +81,7 @@ FAILING = [
     ("entry-updated", CATALOGUE, (*ENTRY, "updatedAt"), "2026-12-30T12:00:00"),
     ("entry-updated", CATALOGUE, (*ENTRY, "updatedAt"), "2027-06-01T12:00:00Z"),
     ("entry-queries", CATALOGUE, (*ENTRY, "representativeQueries"), ["only one"]),
+    ("description", CATALOGUE, (*ENTRY, "data"), {"@context": "https://schema.org"}),
     ("description", None, (BUSINESS,), DELETE),
     ("description", BUSINESS, ("@context",), "https://other.example"),
     ("identifier", BUSINESS, ("@id",), "https://other.example/#business"),
@@ -97,6 +98,7 @@ FAILING = [
     ("price", BUSINESS, (*OFFER, "price"), True),
     ("price", BUSINESS, (*OFFER, "priceCurrency"), "€"),
     ("hours", BUSINESS, (*HOURS, "opens"), "9"),
+    ("hours", BUSINESS, (*HOURS, "closes"), DELETE),
     ("hours", BUSINESS, (*HOURS, "dayOfWeek"), DELETE),
     ("name-on-website", BUSINESS, ("name",), "Best Salon in Berlin"),
     ("contact-on-website", BUSINESS, ("email",), "someone@salon.example"),
@@ -170,6 +172,15 @@ class Variants(unittest.TestCase):
         entry = pages[CATALOGUE]["entries"][0]
         pages[CATALOGUE]["entries"].insert(0, {**entry, "url": SITE + "missing.jsonld"})
         self.assertEqual(run(pages), [])
+
+    def test_closed_days(self):
+        pages = example()
+        hours = pages[BUSINESS]["openingHoursSpecification"]
+        holiday = {"@type": "OpeningHoursSpecification", "validFrom": "2027-01-01", "validThrough": "2027-01-01"}
+        pages[BUSINESS]["openingHoursSpecification"] = [hours, holiday, {**holiday, "opens": "09:00", "closes": "18:00"}]
+        self.assertEqual(run(pages), [])
+        del holiday["validThrough"]
+        self.assertEqual(names(run(pages)), {"hours"})
 
     def test_price_specification_and_contact_point(self):
         pages = example()

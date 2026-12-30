@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Commonhold Level 1
- * Description:       Lets agents ask for your services and free appointments. Reads them from your booking plugin. Agents cannot book or change anything.
- * Version:           0.1.0
+ * Description:       Lets agents ask for your services and free appointments. Reads them from your booking plugin. Agents cannot book or change anything with it.
+ * Version:           0.2.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  commonhold-level-0, mcp-adapter
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/usp.php';
 require_once __DIR__ . '/latepoint.php';
 
-const VERSION    = '0.1.0';
+const VERSION    = '0.2.0';
 const OPTION     = 'commonhold_level_1';
 const PAGE       = 'commonhold-level-1';
 const REST_SPACE = 'commonhold/v1';
@@ -37,6 +37,21 @@ const TOOLS      = array(
 	'commonhold/usp-services-lookup'    => 'usp_services_lookup',
 	'commonhold/usp-availability-query' => 'usp_availability_query',
 );
+
+/** The tools of the endpoint: the name in WordPress and the name in USP. */
+function tools(): array {
+	/**
+	 * Filters the tools of the endpoint, for example to add those of level 2.
+	 *
+	 * @param array $tools The tools.
+	 */
+	return apply_filters( 'commonhold_level_1_tools', TOOLS );
+}
+
+/** Whether another plugin has added a tool that books. */
+function can_book(): bool {
+	return in_array( 'usp_bookings_create', tools(), true );
+}
 
 // --- Where the answers come from -----------------------------------------------
 
@@ -122,7 +137,7 @@ function register_questions(): void {
 		'services-lookup'    => array( 'Get several services', 'Returns the services with the given identifiers.', array( 'ids' => array( 'type' => 'array', 'items' => $text, 'minItems' => 1, 'maxItems' => 200 ) ), array( 'ids' ), 'answer_lookup' ),
 		'availability-query' => array(
 			'Find free appointments',
-			'Returns the free appointments for a service. Ask for at most ' . MAX_DAYS . ' days at a time. A free appointment is not reserved. This server cannot book.',
+			'Returns the free appointments for a service. Ask for at most ' . MAX_DAYS . ' days at a time. A free appointment is not reserved. ' . ( can_book() ? 'usp_bookings_create books it.' : 'This server cannot book.' ),
 			array(
 				'service_id'           => array( 'description' => 'An identifier from usp_services_list.' ) + $text,
 				'start_date'           => array( 'description' => 'The first day, such as 2027-01-05, or a time with an offset.' ) + $text,
@@ -224,12 +239,12 @@ function answer_availability( array $input ): array {
  * @param \WP_Ability $ability The question.
  */
 function tool_name( $name, $ability ) {
-	return TOOLS[ $ability->get_name() ] ?? $name;
+	return tools()[ $ability->get_name() ] ?? $name;
 }
 add_filter( 'mcp_adapter_tool_name', __NAMESPACE__ . '\tool_name', 10, 2 );
 
 /**
- * Opens the endpoint. Everybody may ask, so it has only these four tools.
+ * Opens the endpoint. Everybody may ask, so it has only the tools named here.
  *
  * @param object $adapter The MCP Adapter.
  */
@@ -248,7 +263,7 @@ function open( $adapter ): void {
 		array( \WP\MCP\Transport\HttpTransport::class ),
 		\WP\MCP\Infrastructure\ErrorHandling\NullMcpErrorHandler::class,
 		\WP\MCP\Infrastructure\Observability\NullMcpObservabilityHandler::class,
-		array_keys( TOOLS ),
+		array_keys( tools() ),
 		array(),
 		array(),
 		'__return_true'
@@ -343,7 +358,7 @@ function older( \WP_REST_Request $request ): ?\WP_REST_Response {
 
 /** What an agent is told about the endpoint. */
 function instructions(): string {
-	return 'Services and free appointments of ' . Level0\stored()['name'] . '. Nothing can be booked here.';
+	return 'Services and free appointments of ' . Level0\stored()['name'] . '. ' . ( can_book() ? 'Booking needs a proof of your key; ' . home_url( '/.well-known/usp' ) . ' says how.' : 'Nothing can be booked here.' );
 }
 
 /** The origin of this website, such as https://salon.example. */
@@ -426,7 +441,7 @@ function form(): void {
 	}
 	$missing = missing();
 	echo '<div class="wrap"><h1>' . esc_html( get_admin_page_title() ) . '</h1>';
-	echo '<p>' . esc_html__( 'Agents such as AI assistants can ask which services you offer and when you have time. The answers come from your booking plugin and are the same that your customers see there. Everybody can ask, without a login. Nobody can book or change anything this way, and the names of your staff are not given.', 'commonhold-level-1' ) . '</p>';
+	echo '<p>' . esc_html__( 'Agents such as AI assistants can ask which services you offer and when you have time. The answers come from your booking plugin and are the same that your customers see there. Everybody can ask, without a login. The names of your staff are not given.', 'commonhold-level-1' ) . ' ' . ( can_book() ? esc_html__( 'Another plugin also lets agents book.', 'commonhold-level-1' ) : esc_html__( 'Nobody can book or change anything this way.', 'commonhold-level-1' ) ) . '</p>';
 	if ( $missing ) {
 		echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Agents cannot ask yet. Still missing:', 'commonhold-level-1' ) . '</p><ul class="ul-disc">';
 		foreach ( $missing as $text ) {

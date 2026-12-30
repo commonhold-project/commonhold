@@ -150,7 +150,7 @@ The adapter refuses requests in the earlier revision 2025-11-25 without a login,
 
 ### Level 2 in outline
 
-Everything in this section was read, and the booking plugin tried, on 2026-12-30. Nothing of level 2 has been built yet, and the [draft of the profile](small-provider/profile.md) does not cover it.
+Everything in this section was read, and the booking plugin tried, on 2026-12-30. A [WordPress plugin](small-provider/wordpress/level-2.md) for trying out covers a part of the second step below. The [draft of the profile](small-provider/profile.md) does not cover level 2.
 
 **What it adds.** Level 1 says which times are free. Level 2 lets an agent take one of them for a person, and later look up, move or cancel the booking. This outline is about appointments. The sale of goods has not been examined for it.
 
@@ -194,9 +194,15 @@ The articles named here do not mention agents. The proposed Digital Fairness Act
 **What was tried.** LatePoint 5.7.13, on the same local test site as for level 1, with invented data. It has a function for agents that creates a booking. An administrator has to switch it on, and it needs a user with the right to create bookings.
 
 - It accepted a second appointment for the same member of staff at a taken time, and one after closing time. The check behind LatePoint's own booking form refuses both. This may be intended for staff, but a plugin for level 2 has to make this check itself.
-- Two bookings at the same moment were not tried.
+- The functions behind the form accepted two bookings of the same time at the same moment, in ten of ten attempts. They were called directly, not through the form in a browser.
 
-Two things were read in its code and not tried. Each booking has an address where the customer can see it without an account, which could serve as the `booking_url` of USP. No way to fill in the booking form through its address was found, so handing over would need a change there.
+The [plugin for level 2](small-provider/wordpress/level-2.md) was then built and tried on the same site, with an agent written for the test:
+
+- The proof of a key and the credential for one booking were enough to book, look up and cancel without an account. The plugin gave the expected result for USP's test cases for these proofs.
+- With a lock in the database around LatePoint's own check, no time was booked twice: not by eight agents at once, and not by an agent and the functions behind the form.
+- A new key costs nothing. So a limit per key does not stop false bookings, and the plugin also has a limit for all agents together and asks the provider to approve each booking.
+
+Each booking in LatePoint has an address where the customer can see it without an account. It would fit the `booking_url` of USP, but the plugin does not give it to the agent. The page shows what is stored about the customer, and nobody has proved that the email address in a booking is theirs. No way to fill in the booking form through its address was found in LatePoint's code, so handing over would need a change there.
 
 **How it could be checked.** A check of level 2 creates a real appointment, which takes a time from other customers and may send messages. It should therefore run against a copy of the website or a service that exists only for tests. USP publishes [test cases](https://github.com/wix/universal-scheduling-protocol/tree/master/tests/vectors), among them two agents that want the same place.
 
@@ -204,7 +210,7 @@ Two things were read in its code and not tried. Each booking has an address wher
 
 1. *Is handing over enough for most small providers?* It would avoid most of the questions below.
 2. *Which proof can a provider ask for that agents can give?* Whether any assistant signs its requests to USP, or uses `platform_key_pop`, is not known; two searches found none (`GAP-ID-01`).
-3. *What stops false bookings?* Candidates are a limit per key, a confirmation by email, and approval by the provider, which USP has as `confirmation_mode: manual`.
+3. *What stops false bookings?* The plugin uses limits and approval by the provider, which USP has as `confirmation_mode: manual`. Approval is work for the provider, and one caller can use up a common limit. A confirmation by email has not been tried.
 4. *How does an agent know that a tool books, and that a fee is possible?* (`GAP-SEM-02`)
 5. *Where does the person see what will be booked, and agree to it?* In the agent or at the provider (`GAP-UI-03`).
 6. *What does the person keep as proof?* USP returns the booking, but no signed receipt was found in it (`GAP-UI-03`).

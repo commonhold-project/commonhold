@@ -60,7 +60,7 @@ class Salon(Pages):
     asked, and the answer.
     """
 
-    def __init__(self, alter=None, stream=False, earlier=True):
+    def __init__(self, alter=None, stream=False, earlier=(level_1.EARLIER, None)):
         pages = example()
         pages[CATALOGUE]["entries"].append(copy.deepcopy(ENTRY))
         pages[CARD] = copy.deepcopy(SERVER_CARD)
@@ -85,8 +85,9 @@ class Salon(Pages):
         method, params = body["method"], body["params"]
         if "Origin" in headers and headers["Origin"] + "/" != SITE and self.alter("origin", None, None) != "ignore":
             return 403, None
-        earlier = headers["MCP-Protocol-Version"] == level_1.EARLIER
-        if earlier and not self.earlier:
+        version = headers.get("MCP-Protocol-Version")
+        earlier = version != level_1.REVISION
+        if earlier and version not in self.earlier:
             return 401, None
         if not earlier:
             assert params["_meta"][level_1.META + "protocolVersion"] == level_1.REVISION
@@ -291,7 +292,8 @@ FAILING = [
     ("time-zone", answer(FREE, ("applied_date_bounds_timezone",), "Europe/Berlin")),
     ("free-time-found", lambda: Closed()),
     ("price-agrees", page(BUSINESS, ("makesOffer", 0, "price"), "30.00")),
-    ("earlier-clients", lambda: Salon(earlier=False)),
+    ("earlier-clients", lambda: Salon(earlier=())),
+    ("earlier-clients", lambda: Salon(earlier=(level_1.EARLIER,))),
     ("origin", lambda: Salon(lambda called, *_: "ignore" if called == "origin" else None)),
 ]
 

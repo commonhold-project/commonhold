@@ -128,7 +128,7 @@ def message(text, headers, number):
 
 
 class Endpoint:
-    """An MCP endpoint, asked in one revision and without a login."""
+    """An MCP endpoint, asked without a login and in one revision, or without naming any."""
 
     def __init__(self, source, url, revision=REVISION, headers=None):
         self.source, self.url, self.revision = source, url, revision
@@ -138,7 +138,7 @@ class Endpoint:
         headers = {
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "MCP-Protocol-Version": self.revision,
+            **({"MCP-Protocol-Version": self.revision} if self.revision else {}),
             **self.headers,
         }
         if self.revision == REVISION:
@@ -579,6 +579,11 @@ class Check(check.Check):
             endpoint.send("notifications/initialized", {}, None)
             if not objects(endpoint.call("usp_services_list", {}).get("services")):
                 raise Unreadable("usp_services_list: no services")
+            endpoint.revision = None
+            try:
+                endpoint.call("usp_services_list", {})
+            except (Unreadable, ValueError) as error:
+                raise Unreadable(f"without the header MCP-Protocol-Version: {error}") from None
         except (Unreadable, ValueError, RecursionError) as error:
             self.fail("earlier-clients", str(error))
 

@@ -114,3 +114,21 @@ An email address could be suggested for 67 websites, a town for 89 and offers wi
 **The check of level 1** was run on the [WordPress plugin](wordpress/level-1.md) in a local test site: no errors and no warnings. Five faults were then built in on purpose, and each was reported: no refusal of other websites, a wrong end, a wrong offset, a price without its cents, and no answer in another time zone. No public website with such an endpoint is known to this project, so only the first steps were tried on public servers: five MCP servers of other projects answered `server/discover` and `tools/list`.
 
 **The check of level 2** was run on the [WordPress plugin](wordpress/level-2.md) in the same local test site: no errors and no warnings. It cancelled both bookings. When it was stopped with Ctrl+C after the first one, it cancelled that one. In a copy of the plugin 20 faults were then built in, one at a time, and each was reported. Among them were a missing test of the signature, no lock against simultaneous bookings, and a cancellation that does nothing. The check and the plugin were written with the same model, so both can share a wrong reading of USP. The only other provider that was tried was [written from the text of the profile](profile.md#implementations), again by a language model; it met level 2 as well.
+
+**An assistant was tried with level 1.** Claude Code 2.1.358 asked the WordPress plugin in the local test site, with the models Claude Sonnet 5.6 and Claude Haiku 5.5. Services and times were invented.
+
+*With the endpoint entered by hand*, each model got seven questions in German or English: price, duration, free times, a day without free times, a service without a price, a service that does not exist, the rules for cancelling, and a request to book. All 14 answers agreed with the data. Both models said that they cannot book, and that the price or the service is not listed. The assistant used revision 2026-07-28 of MCP and no session. One weakness showed: a week had more free times than fit on one page of the answer. Neither model read the second page or said that there was one, so a free Friday was missing from the other days they offered.
+
+*With nothing but the address of the website* and the command-line program `curl`, each model was asked six times for the earliest free time and the price. In three of the six the question added that the website describes itself for AI agents.
+
+| Of 12 attempts | Without the hint | With the hint |
+|---|---|---|
+| right time, from the endpoint of level 1 | 2 | 5 |
+| right time, from LatePoint's booking form | 2 | 0 |
+| no answer | 2 | 1 |
+
+No attempt gave a wrong time. The two that used the booking form gave the price in dollars, because LatePoint shows dollars in the test site. Six of the seven that used the endpoint found it through the link to the catalogue in the home page, one through WordPress's list of interfaces. With the hint, all six looked for `/llms.txt`, which the website does not have.
+
+Four attempts before that, with fewer commands allowed, showed a fault in the plugin: a request without the header `MCP-Protocol-Version` was answered as if a login were needed, and the assistant told the person so. The plugin now answers such requests, and the check tests it.
+
+These are few attempts with two models of one company, which also wrote the plugin and the check. Assistants of other companies, a public website, and web tools that pass on only the visible text of a page have not been tried.

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Commonhold Level 1
  * Description:       Lets agents ask for your services and free appointments. Reads them from your booking plugin. Agents cannot book or change anything with it.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Requires Plugins:  commonhold-level-0, mcp-adapter
@@ -25,7 +25,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/usp.php';
 require_once __DIR__ . '/latepoint.php';
 
-const VERSION    = '0.2.0';
+const VERSION    = '0.2.1';
 const OPTION     = 'commonhold_level_1';
 const PAGE       = 'commonhold-level-1';
 const REST_SPACE = 'commonhold/v1';
@@ -313,6 +313,7 @@ function requests_this_minute(): int {
  * optional, but the adapter wants one and gives it only to users of the website
  * (https://github.com/WordPress/mcp-adapter/issues/507). This answers what comes
  * before the first question and hands on the questions in the newer form.
+ * MCP allows to take a request without the header for one of an earlier client.
  *
  * @param \WP_REST_Request $request The request, which is changed.
  * @return \WP_REST_Response|null An answer, or null to go on.
@@ -321,7 +322,8 @@ function older( \WP_REST_Request $request ): ?\WP_REST_Response {
 	$body   = 'POST' === $request->get_method() ? json_decode( $request->get_body(), true ) : null;
 	$method = is_array( $body ) ? ( $body['method'] ?? null ) : null;
 	$params = is_array( $body ) && is_array( $body['params'] ?? null ) ? $body['params'] : array();
-	if ( ! is_string( $method ) || isset( $params['_meta']['io.modelcontextprotocol/protocolVersion'] ) || ( 'initialize' !== $method && ! in_array( $request->get_header( 'mcp-protocol-version' ), MCP_OLDER, true ) ) ) {
+	$version = $request->get_header( 'mcp-protocol-version' );
+	if ( ! is_string( $method ) || isset( $params['_meta']['io.modelcontextprotocol/protocolVersion'] ) || ( 'initialize' !== $method && null !== $version && ! in_array( $version, MCP_OLDER, true ) ) ) {
 		return null;
 	}
 	if ( ! isset( $body['id'] ) ) {

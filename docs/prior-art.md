@@ -35,7 +35,7 @@ Two observations.
 | 2000–2006 | UDDI public registry | A global directory of web services, run by IBM, Microsoft and SAP. | Shut down in January 2006 with about 50,000 entries; survived only inside companies. ([InfoWorld](https://www.infoworld.com/article/2215182/microsoft-ibm-sap-discontinue-uddi-registry-effort.html)) |
 | 2016–2017 | Chatbots, conversational commerce | Bots as the new apps. | Language ability was too weak; the hype collapsed. ([The Ringer](https://www.theringer.com/2017/4/18/16044558/the-chatbot-revolution-is-on-hold-2235b937f75c)) |
 | 2017– | WeChat Mini Programs | One interface, thin provider modules, built-in identity and payment. | Works at very large scale, as one vendor's closed platform. ([Wikipedia](https://en.wikipedia.org/wiki/WeChat)) |
-| 2022– | ONDC and Beckn (India) | An open, decentralised commerce network. | About 14 million transactions a month in October 2024; retail orders fell when subsidies were cut. ([Business Standard](https://www.business-standard.com/companies/news/ondc-retail-decline-incentive-cuts-service-fee-growth-mobility-logistics-125032700419_1.html)) |
+| 2022– | ONDC and Beckn (India) | An open, decentralised commerce network. | About 14 million transactions in October 2024 ([Inc42](https://inc42.com/buzz/riding-on-festive-season-ondc-logs-14-mn-transactions-in-october/)). Monthly retail orders fell from 6.5 million then to 4.6 million in February 2025, while subsidies were cut ([Inc42](https://inc42.com/features/quick-commerce-eats-ondc-lunch-koshy-ceo/), both read 2026-12-30). |
 
 ### Lessons
 

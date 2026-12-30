@@ -255,7 +255,6 @@ The check of level 2 makes real bookings and cancels them. Run it on a test webs
 - **Give each entry an `identifier` of its own.**
 - **Limit the number of requests to the endpoint**, for example to 120 a minute, and refuse more with the status 429. Without a login it is the only brake, and MCP requires one. The check of level 1 asks at most 60 questions, that of level 2 at most 90.
 - **Give no names of staff**, and nothing about customers. If two people are free at the same time, USP asks for one free time for each. Tell them apart by a number.
-- **Put the free times of a week on one page if you can.** Two models that were [tried](README.md#first-results) did not read the second page and did not say that there was one.
 - **Do not call a service free because its price is not known.** Use the model `variable` and leave out `amount`. USP then expects the price at each free time; if it is only agreed on site, there is none to give.
 - **Say in the description of `usp_availability_query` how to book**, for example by telephone, if the provider stays on level 1.
 - **Give closed days** such as holidays in the description too, not only the usual week.

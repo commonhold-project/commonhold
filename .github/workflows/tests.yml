@@ -1,4 +1,4 @@
-# Runs the tests of the level 0 tools in profiles/small-provider.
+# Runs the tests of the tools and plugins in profiles/small-provider.
 name: Tests
 
 on:
@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/out"
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$RUNNER_TEMP/out:/out" "php:${{ matrix.php }}-cli" sh -c '
-            for file in /w/wordpress/commonhold-level-0/*.php; do php -l "$file" || exit 1; done
+            for file in /w/wordpress/commonhold-level-*/*.php; do php -l "$file" || exit 1; done
+            php /w/wordpress/test-level-1.php || exit 1
             php /w/wordpress/test.php /out/files'
           python3 check.py https://salon.example/ --dir "$RUNNER_TEMP/out/files"

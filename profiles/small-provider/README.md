@@ -1,8 +1,8 @@
-# Tools for level 0 and level 1
+# Tools for the small-provider profile
 
-Three programs for the [small-provider profile](profile.md). For level 0, `generate.py` writes the files from an existing website and `check.py` checks them. For level 1, `check_level_1.py` [checks the endpoint](#checking-level-1). For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead, and [another](wordpress/level-1.md) for level 1. The profile is a draft, so its requirements can change.
+Four programs for the [small-provider profile](profile.md). For level 0, `generate.py` writes the files from an existing website and `check.py` checks them. For level 1, `check_level_1.py` [checks the endpoint](#checking-level-1). For level 2, which the profile does not cover yet, `check_level_2.py` [makes test bookings](#checking-level-2). For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead, [another](wordpress/level-1.md) for level 1 and a [third](wordpress/level-2.md) that tries out level 2. The profile is a draft, so its requirements can change.
 
-All need Python 3.11 or later and nothing else; on Windows, `check_level_1.py` also needs the package `tzdata`. They read public HTTPS addresses only, at most 40 documents, use no proxy and stop after two minutes. Addresses with `salon.example` are placeholders; `--dir example` runs a program on the [example](example/) in this folder.
+All need Python 3.11 or later and nothing else; on Windows, the checks of level 1 and level 2 also need the package `tzdata`. They read public HTTPS addresses only, at most 40 documents, use no proxy and stop after two minutes. Addresses with `salon.example` are placeholders; `--dir example` runs a program on the [example](example/) in this folder.
 
 ## Writing the files
 
@@ -60,9 +60,39 @@ It does not check:
 - **Whether a free time is really free.** Only the provider's booking system knows that.
 - **The limit on requests.** Testing it would put a load on a stranger's server.
 
+## Checking level 2
+
+> [!WARNING]
+> This program books. It makes two bookings for an invented person and cancels them, and more if the provider accepts what it should refuse. Each one takes a time from other customers for a moment and can send messages. Use a test website, or a service that exists only for tests, and only where you may.
+
+```sh
+python3 check_level_2.py https://test.example/ --service service-1
+```
+
+`--service` is the `id` of the service to book. It has to be paid on site at the business, and customers have to be able to cancel it online. The program finds the endpoint as on level 1 and books only if the file `/.well-known/usp` of the website names the same endpoint. It behaves like an agent without an account in the [Universal Scheduling Protocol](https://github.com/wix/universal-scheduling-protocol) (USP), version 2026-08-20: it makes an Ed25519 key and signs every request with it. It sends at most 90 requests; the example in the tests takes 41.
+
+The profile does not cover level 2. What the program asks for is therefore a proposal, listed at the top of [`check_level_2.py`](check_level_2.py):
+
+- **The normal way.** The tools to book, look up and cancel are there and marked correctly. The answers have the form of USP. A booked time is not offered any more, and a cancelled one is offered again.
+- **Double bookings.** A booked time cannot be booked again. When six agents want the same time at the same moment, one of them gets it. A repeated request does not book twice.
+- **Attacks.** Refused are: a request without a proof, a proof that is old, used before, changed, not signed or made for another website or tool, a credential with another key or for another booking, and a key that comes with another profile.
+- **Privacy.** Two bookings with the same email address get the same kind of answer, so nobody learns who is a customer. The answer does not show which other bookings exist.
+- **Warnings.** A booking does not wait for approval by the business, or the answer links to a page about it. USP allows both.
+
+The person is called Test Booking and has a random address at `example.org`, a name that is [reserved for examples](https://www.rfc-editor.org/rfc/rfc2606). The program cancels what it booked, also after an error or Ctrl+C. If that fails, it prints the numbers of the bookings that are left. A provider with a limit on bookings by agents can refuse the check with `rate_limited` when it is run several times in a row.
+
+`--json`, `--local` and the exit code work as above. `--profile` sets the address of the agent's profile; a provider that reads the profile needs a real one.
+
+It does not check:
+
+- **USP as a whole.** Moving a booking, reserving a time, payment and proofs with an account are left out.
+- **Limits and messages.** It does not try how many bookings a provider accepts, and does not see which messages are sent.
+- **How long answers take.** Differences in time can also show who is a customer.
+- **The rules for cancelling.** It takes times that are at least a day before the end of the notice, so a refusal is not tried.
+
 ## Tests
 
-`python3 -m unittest` runs them. The requirements are those of the [profile](profile.md), and [`test_profile.py`](test_profile.py) keeps both in step. They are listed at the top of [`check.py`](check.py), and [`test_check.py`](test_check.py) has a failing example for each of them. The same holds for [`check_level_1.py`](check_level_1.py) and [`test_check_level_1.py`](test_check_level_1.py), whose provider is held in memory and shares no code with the WordPress plugin.
+`python3 -m unittest` runs them. The requirements are those of the [profile](profile.md), and [`test_profile.py`](test_profile.py) keeps both in step. They are listed at the top of [`check.py`](check.py), and [`test_check.py`](test_check.py) has a failing example for each of them. The same holds for [`check_level_1.py`](check_level_1.py) and [`test_check_level_1.py`](test_check_level_1.py), whose provider is held in memory and shares no code with the WordPress plugin. [`check_level_2.py`](check_level_2.py) and [`test_check_level_2.py`](test_check_level_2.py) work in the same way, but their requirements are not in the profile yet. The signatures in [`ed25519.py`](ed25519.py) are tested with examples from [RFC 8032](https://www.rfc-editor.org/rfc/rfc8032#section-7.1); the file is meant for keys that are thrown away after a test.
 
 ## First results
 
@@ -82,3 +112,5 @@ All on 2026-12-30.
 An email address could be suggested for 67 websites, a town for 89 and offers with a price for 11. The suggestions were compared with the structured data where a website had both: all 11 email addresses agreed; of 21 towns 15 agreed, 3 differed and 3 were not found. The sample covers two German-speaking cities and says nothing about other countries.
 
 **The check of level 1** was run on the [WordPress plugin](wordpress/level-1.md) in a local test site: no errors and no warnings. Five faults were then built in on purpose, and each was reported: no refusal of other websites, a wrong end, a wrong offset, a price without its cents, and no answer in another time zone. No public website with such an endpoint is known to this project, so only the first steps were tried on public servers: five MCP servers of other projects answered `server/discover` and `tools/list`.
+
+**The check of level 2** was run on the [WordPress plugin](wordpress/level-2.md) in the same local test site: no errors and no warnings. It cancelled both bookings. When it was stopped with Ctrl+C after the first one, it cancelled that one. In a copy of the plugin 20 faults were then built in, one at a time, and each was reported. Among them were a missing test of the signature, no lock against simultaneous bookings, and a cancellation that does nothing. The check and the plugin were written with the same model, so both can share a wrong reading of USP. No other implementation has been tried.

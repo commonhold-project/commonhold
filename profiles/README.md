@@ -104,7 +104,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description meets the requirements of the profile, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. For level 1 there is a [second plugin](small-provider/wordpress/level-1.md) with a first endpoint, and a [check](small-provider/README.md#checking-level-1). One for level 2 is planned.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description meets the requirements of the profile, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. For level 1 there is a [second plugin](small-provider/wordpress/level-1.md) with a first endpoint, and a [check](small-provider/README.md#checking-level-1). For level 2 there is a [third plugin](small-provider/wordpress/level-2.md) for trying out and a [check](small-provider/README.md#checking-level-2) that makes test bookings.
 
 **Open questions:**
 
@@ -204,7 +204,7 @@ The [plugin for level 2](small-provider/wordpress/level-2.md) was then built and
 
 Each booking in LatePoint has an address where the customer can see it without an account. It would fit the `booking_url` of USP, but the plugin does not give it to the agent. The page shows what is stored about the customer, and nobody has proved that the email address in a booking is theirs. No way to fill in the booking form through its address was found in LatePoint's code, so handing over would need a change there.
 
-**How it could be checked.** A check of level 2 creates a real appointment, which takes a time from other customers and may send messages. It should therefore run against a copy of the website or a service that exists only for tests. USP publishes [test cases](https://github.com/wix/universal-scheduling-protocol/tree/master/tests/vectors), among them two agents that want the same place.
+**How it could be checked.** A check of level 2 creates a real appointment, which takes a time from other customers and may send messages. It should therefore run against a copy of the website or a service that exists only for tests. A first [check](small-provider/README.md#checking-level-2) books twice, tries what must not work, and cancels both bookings. USP publishes [test cases](https://github.com/wix/universal-scheduling-protocol/tree/master/tests/vectors), among them two agents that want the same place.
 
 **Open questions:**
 

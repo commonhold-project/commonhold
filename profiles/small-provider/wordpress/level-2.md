@@ -68,5 +68,6 @@ On 2026-12-30 the plugin was run by hand in WordPress 7.2 with PHP 8.3, MariaDB 
 - An agent and the functions behind LatePoint's form booked the same time at the same moment, ten times. There was always one booking.
 - For comparison, the functions behind LatePoint's form booked against each other, ten times. With the plugin switched off, both bookings were accepted every time. They were called directly and not through the form in a browser.
 - The [check of level 1](../README.md#checking-level-1) found no errors. It gave the warning `other-tools` for the two tools that change something, as it should.
+- The [check of level 2](../README.md#checking-level-2), which was written after the plugin, found no errors and gave no warnings.
 
 It has not been tried on a public website, with an AI assistant, with online payment switched on, with another database, or together with caching and security plugins. Two searches found no assistant that makes these proofs. The program around the model has to add them, not the model.

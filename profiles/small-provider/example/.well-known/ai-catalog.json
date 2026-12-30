@@ -1,0 +1,18 @@
+{
+  "specVersion": "0.9",
+  "host": { "displayName": "Example Salon" },
+  "entries": [
+    {
+      "identifier": "urn:air:salon.example:business",
+      "displayName": "Example Salon",
+      "description": "Hairdresser in Berlin",
+      "type": "application/ld+json",
+      "url": "https://salon.example/business.jsonld",
+      "updatedAt": "2026-12-30T12:00:00Z",
+      "representativeQueries": [
+        "hairdresser in Berlin open on Tuesday",
+        "price of a haircut in Berlin"
+      ]
+    }
+  ]
+}

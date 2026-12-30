@@ -1,0 +1,26 @@
+# Runs the tests of the level 0 check in profiles/small-provider.
+name: Tests
+
+on:
+  pull_request:
+    paths:
+      - "profiles/small-provider/**"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  level-0-check:
+    name: Level 0 check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        working-directory: profiles/small-provider
+        run: |
+          python3 -m unittest
+          python3 check.py https://salon.example/ --dir example

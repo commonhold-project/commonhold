@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. There is no application code and no build yet. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests; until the first of them exists, every change is a change to Markdown, Mermaid or repository tooling.
+Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests. The only code so far is the level 0 check in `profiles/small-provider/`; there is no build.
 
 "Commonhold" is the name of the project. "Agent web" and "agentic web" name the field, not the project.
 
@@ -28,8 +28,11 @@ Do not start on the reference user agent of stage 3 before the exit criterion of
 
 ## Commands
 
-There is nothing to build or test locally. Two checks run on pull requests:
+There is nothing to build. The level 0 check has tests: `cd profiles/small-provider && python3 -m unittest`. It uses only Python's standard library; keep it that way. The fields it checks are the table under "Proposed fields" in `profiles/README.md`; change both together.
 
+Three checks run on pull requests:
+
+- **Tests** (`.github/workflows/tests.yml`): the tests above, when something in `profiles/small-provider/` changes.
 - **DCO** (`.github/workflows/dco.yml`): every commit needs a `Signed-off-by` trailer that matches its author or committer. Commit with `git commit -s`.
 - **Links** (`.github/workflows/links.yml`): lychee checks the links in all Markdown files, including anchors between documents. With lychee installed, the same check runs locally as `lychee --config .github/lychee.toml "./**/*.md"`. Sites that refuse requests from CI runners are excluded in `.github/lychee.toml`. Add to that list only after confirming by hand that the page exists.
 

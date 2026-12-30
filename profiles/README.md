@@ -93,6 +93,8 @@ Two rules apply to all fields. The description says nothing that the website doe
 }
 ```
 
+A [program](small-provider/README.md) checks these fields and compares them with the website.
+
 The coffee roaster mentioned below has all fields of the description that are always needed except an offer; its catalogue lists the products in a separate entry, as plain JSON. Its entry has no `updatedAt`.
 
 **What registries do with it.** Five public registries that offer ARD's search were asked through their own interfaces.
@@ -119,7 +121,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Planned tooling.** What remains is a generator that builds the description and the catalogue from an existing website, and a check of what the tools above do not cover: whether the description holds the fields that the profile requires, and whether it agrees with the website. For levels 1 and 2, a reference endpoint.
+**Tooling of this project.** The [check](small-provider/README.md) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. Planned are a generator that builds the description and the catalogue from an existing website and, for levels 1 and 2, a reference endpoint.
 
 **Open questions:**
 

@@ -194,7 +194,7 @@ The articles named here do not mention agents. The proposed Digital Fairness Act
 **What was tried.** LatePoint 5.7.13, on the same local test site as for level 1, with invented data. It has a function for agents that creates a booking. An administrator has to switch it on, and it needs a user with the right to create bookings.
 
 - It accepted a second appointment for the same member of staff at a taken time, and one after closing time. The check behind LatePoint's own booking form refuses both. This may be intended for staff, but a plugin for level 2 has to make this check itself.
-- The functions behind the form accepted two bookings of the same time at the same moment, in ten of ten attempts. They were called directly, not through the form in a browser.
+- The functions behind the form accepted two bookings of the same time at the same moment, in ten of ten attempts. They were called directly, not through the form in a browser. LatePoint has a setting against this since [version 5.6.11](https://wordpress.org/plugins/latepoint/#developers), "Reserve slot while a customer is checking out". It is off by default and was off in the test. With it on, a time is hidden from others once a customer reaches the checkout. The last step of the booking still accepted both when it ran twice at the same moment, in five of five attempts. This was reported to LatePoint on 2026-12-30.
 
 The [plugin for level 2](small-provider/wordpress/level-2.md) was then built and tried on the same site, with an agent written for the test:
 

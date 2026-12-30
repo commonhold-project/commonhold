@@ -259,7 +259,7 @@ The check of level 2 makes real bookings and cancels them. Run it on a test webs
 - **Say in the description of `usp_availability_query` how to book**, for example by telephone, if the provider stays on level 1.
 - **Give closed days** such as holidays in the description too, not only the usual week.
 - **Send the card with the headers that the Server Card document asks for**, so that clients in a browser can read it.
-- **On level 2, check that the time is free and book it in one step**, with a lock. LatePoint's own functions accepted two bookings of one time in ten of ten attempts at the same moment.
+- **On level 2, check that the time is free and book it in one step**, with a lock. LatePoint's own functions, with default settings, accepted two bookings of one time in ten of ten attempts at the same moment. Its setting that hides a time from others during the checkout [does not replace the lock](../README.md#level-2-in-outline).
 - **Limit the number of bookings by agents**, for each key and for all of them together. In each run the check makes two bookings with two keys and cancels them.
 - **Take away the other times of the same person too** when they overlap with a booking, also those of other services.
 - **Answer a waiting booking within 24 hours.** USP recommends this in section 3.9. If nobody has answered by `expires_at`, the booking becomes `canceled` and the time is free again. USP requires this in section 5.2; the check cannot wait for it.

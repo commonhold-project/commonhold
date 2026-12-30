@@ -121,7 +121,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. Planned are a plugin for WordPress and, for levels 1 and 2, a reference endpoint.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. Planned is a reference endpoint for levels 1 and 2.
 
 **Open questions:**
 

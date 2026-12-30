@@ -25,3 +25,23 @@ jobs:
           python3 -m unittest
           python3 check.py https://salon.example/ --dir example
           python3 generate.py https://salon.example/ --dir example --out "$RUNNER_TEMP/files" --answers example-answers.json
+
+  wordpress-plugin:
+    name: WordPress plugin
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["7.4", "8.3"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests and check the files that the plugin would publish
+        working-directory: profiles/small-provider
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w:ro" -v "$RUNNER_TEMP/out:/out" "php:${{ matrix.php }}-cli" sh -c '
+            for file in /w/wordpress/commonhold-level-0/*.php; do php -l "$file" || exit 1; done
+            php /w/wordpress/test.php /out/files'
+          python3 check.py https://salon.example/ --dir "$RUNNER_TEMP/out/files"

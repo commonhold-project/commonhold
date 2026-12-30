@@ -440,10 +440,11 @@ def generate(website, source, folder, answers=None, queries=(), inline=False, no
 
     updated = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     catalogue = list_entry(description, website, list(queries), updated, inline)
-    # updatedAt says when the description changed, not when this program ran.
+    # updatedAt says when the entry changed, not when this program ran.
     before = load(folder / CATALOGUE.lstrip("/"))
     earlier = next(iter(objects(before.get("entries"))), {})
-    same = earlier.get("data") == description if inline else load(folder / DESCRIPTION.lstrip("/")) == description
+    same = {**earlier, "updatedAt": updated} == catalogue["entries"][0]
+    same = same and (inline or load(folder / DESCRIPTION.lstrip("/")) == description)
     if same and filled(earlier.get("updatedAt")):
         catalogue["entries"][0]["updatedAt"] = earlier["updatedAt"]
 

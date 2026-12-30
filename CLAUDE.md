@@ -12,7 +12,7 @@ The project deliberately defines no new wire protocol, agent format, token or le
 
 ## Where the project stands
 
-The project is in stage 1 of `docs/roadmap.md`, the map. The stage ends when every landscape entry has been checked against its primary source by someone other than its author, and corrections from people outside the project have been merged. `docs/review.md` holds the record of the reviews so far.
+The project is in stage 1 of `docs/roadmap.md`, the map. The stage ends when every landscape entry has been checked against its primary source in a separate pass after the page was compiled, and the check is recorded in `docs/review.md`. A check by the author's side is enough for that, but it is not a review: `docs/review.md` keeps the two in separate tables, and only a report through the form goes into the review record.
 
 When someone asks what to do next or how to help, the answer for now is a review:
 

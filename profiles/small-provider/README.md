@@ -30,7 +30,7 @@ python3 check.py https://salon.example/
 - **Errors: a requirement of [level 0](profile.md#level-0) is not met.** The program finds the catalogue through the `<link>` element, the HTTP `Link` header or the well-known files, reads the entries of type `application/ld+json` and reports on the one that comes closest to the profile.
 - **Warnings: the description says something that the website does not.** It looks for the name, the contact details, the offers, the prices and the hours in the visible text of the same pages that the generator reads, and of those that the description links to under `url`.
 
-`--json` prints the findings as JSON. The exit code is 1 if there is an error and 2 if the check could not finish.
+`--json` prints the findings as JSON. `--local 127.0.0.1:8080` sends every request to a server on your own computer over plain HTTP, for a website that is not public yet. The exit code is 1 if there is an error and 2 if the check could not finish.
 
 It does not check:
 
@@ -52,7 +52,7 @@ The program finds the endpoint as an agent would: from the website to the catalo
 - **Errors.** The entry or the card is incomplete. The endpoint does not answer without a login in the revision 2026-07-28 of MCP. One of the four reading tools of the [Universal Scheduling Protocol](https://github.com/wix/universal-scheduling-protocol) (USP) is missing or not marked as reading only. Services or free times do not have the form that USP requires, or the answers contradict each other: a free time that is outside the days asked for, that does not last as long as it says, or that is missing when the same day is asked for in another time zone.
 - **Warnings.** No free time was found within four weeks for the first three services, so the form of one could not be checked. A price differs from the description of level 0. Clients with the revision 2025-11-25 of MCP cannot ask without a login. The endpoint answers requests from the pages of other websites; MCP asks servers to refuse invalid origins, but leaves open which ones those are. The endpoint has tools that are not marked as reading only.
 
-`--json` and the exit code work as above. `--local 127.0.0.1:8080` sends every request to a server on your own computer over plain HTTP, for an endpoint that is not public yet.
+`--json`, `--local` and the exit code work as above.
 
 It does not check:
 

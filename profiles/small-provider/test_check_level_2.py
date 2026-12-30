@@ -121,6 +121,9 @@ class Bookable(Salon):
         name = hashed(json.dumps({name: jwk[name] for name in ("crv", "kty", "x")}, separators=(",", ":")).encode())
         signed = {**arguments, "_meta": {"usp": {name: value for name, value in usp.items() if name != "authorization"}}}
         text = json.dumps(signed, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        known = {"usp_m", "aud", "usp_p", "iat", "jti", "ath", "nonce"}
+        if self.but("any-claim", claims.keys() - known) or self.but("private-key", "d" in jwk):
+            raise Refusal("pop_proof_invalid")
         if self.but("any-typ", header["typ"] != "usp-pop+jwt") or self.but("any-alg", header["alg"] != "EdDSA"):
             raise Refusal("pop_proof_invalid")
         if self.but("any-key", key and name != key):
@@ -161,7 +164,7 @@ class Bookable(Salon):
     def usp_bookings_create(self, arguments):
         agent = self.who(CREATE, arguments)
         usp = arguments["_meta"]["usp"]
-        repeat = (agent, usp.get("idempotency_key"))
+        repeat = ("" if "any-agent" in self.faults else agent, usp.get("idempotency_key"))
         order = json.dumps({key: value for key, value in arguments.items() if key != "_meta"}, sort_keys=True)
         if "no-lock" in self.faults:
             free = arguments["slot_id"] not in self.taken()
@@ -172,7 +175,7 @@ class Bookable(Salon):
                 before, answer = self.repeated[repeat]
                 if self.but("any-order", before != order):
                     raise Refusal("idempotency_conflict")
-                return answer
+                return {"booking": answer["booking"]} if "loses-credential" in self.faults else answer
             answer = self.book(agent, arguments, "double" in self.faults or arguments["slot_id"] not in self.taken())
             self.repeated[repeat] = order, answer
             return answer
@@ -211,6 +214,9 @@ class Bookable(Salon):
         """The booking that the credential is for."""
         credential = arguments["_meta"]["usp"].get("authorization", {}).get("credential")
         booking = self.bookings.get(arguments["booking_id"])
+        if credential is None and "no-credential" in self.faults:
+            self.who(tool, arguments)
+            return booking
         owner = next((item for item in self.bookings.values() if item["credential"] == credential), None)
         if booking is None and "tells-bookings" in self.faults:
             raise Refusal("booking_not_found")
@@ -228,11 +234,15 @@ class Bookable(Salon):
 
     def usp_bookings_cancel(self, arguments):
         booking = self.own(CANCEL, arguments)
+        repeat = CANCEL, booking["key"], arguments["_meta"]["usp"].get("idempotency_key")
+        if repeat[2] and repeat in self.repeated and "forgets-cancelling" not in self.faults:
+            return self.repeated[repeat]
         if self.but("twice", booking["status"] == "canceled"):
-            raise Refusal("invalid_transition", protocol=False)
+            raise Refusal("slot_unavailable" if "other-code" in self.faults else "invalid_transition", protocol=False)
         answer = self.public({**booking, "status": "canceled", "cancellation": {"canceled_by": "buyer"}})
         if "still-booked" not in self.faults:
             booking.update(answer["booking"])
+        self.repeated[repeat] = answer
         return answer
 
 
@@ -336,6 +346,7 @@ FAILING = [
     ("booking", answer(CREATE, (*BOOKING, "confirmation_mode"), "auto")),
     ("booking", answer(CREATE, (*BOOKING, "expires_at"), DELETE)),
     ("booking", answer(CREATE, (*BOOKING, "payment"), {"status": "pending"})),
+    ("booking", rule(("policies", "confirmation_mode"), "auto")),
     ("booking", answer(CREATE, (*BOOKING, "created_at"), "today")),
     ("credential", answer(CREATE, CREDENTIAL, DELETE)),
     ("credential", answer(CREATE, (*CREDENTIAL, "cnf"), DELETE)),
@@ -348,22 +359,28 @@ FAILING = [
     ("simultaneous", faulty("no-lock")),
     ("repeat", faulty("forgets")),
     ("repeat", faulty("any-order")),
+    ("repeat", faulty("any-agent")),
+    ("repeat", faulty("loses-credential")),
+    ("repeat", faulty("forgets-cancelling")),
     ("same-answer", faulty("tells-customers")),
     ("look-up", answer(GET, (*BOOKING, "status"), "confirmed")),
     ("look-up", answer(GET, BOOKING, {})),
     ("proof-missing", faulty("no-proof")),
     ("proof-missing", faulty("bearer")),
-    *[("proof-checked", faulty(f"any-{what}")) for what in ("typ", "alg", "curve", "signature", "website", "tool", "arguments", "credential", "time")],
+    *[("proof-checked", faulty(f"any-{what}")) for what in ("typ", "alg", "curve", "signature", "website", "tool", "arguments", "credential", "time", "claim")],
+    ("proof-checked", faulty("private-key")),
     ("proof-checked", faulty("soft")),
     ("proof-once", faulty("any-number")),
     ("proof-key", faulty("any-key")),
     ("one-booking", faulty("any-booking")),
     ("one-booking", faulty("tells-bookings")),
+    ("one-booking", faulty("no-credential")),
     ("one-profile", faulty("any-profile")),
     ("cancel", answer(CANCEL, (*BOOKING, "status"), "pending")),
     ("cancel", answer(CANCEL, (*BOOKING, "cancellation"), DELETE)),
     ("cancel", faulty("still-booked")),
     ("cancel", faulty("twice")),
+    ("cancel", faulty("other-code")),
     ("time-freed", faulty("not-freed")),
     ("approval", faulty(mode="auto")),
     ("booking-url", answer(CREATE, (*BOOKING, "booking_url"), SITE + "b?key=1")),

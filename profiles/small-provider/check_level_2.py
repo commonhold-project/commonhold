@@ -238,6 +238,9 @@ def booking_problems(booking, slot, service, buyer, now):
         ends = moment(booking.get("expires_at"))
         if not ends or ends <= now:
             yield "status is pending without an expires_at, which says how long the time is kept"
+    mode = part(service, "policies").get("confirmation_mode")
+    if booking.get("confirmation_mode", mode) != mode:
+        yield f"confirmation_mode is {booking.get('confirmation_mode')!r}, but {mode!r} in the policies of the service"
     if part(booking, "payment").get("status", "not_required") != "not_required":
         yield f"payment.status is {part(booking, 'payment').get('status')!r}"
     for key in ("created_at", "updated_at"):
@@ -418,7 +421,7 @@ class Check(level_1.Check):
         first, second = slots
         # The address belongs to nobody, because example.org is reserved (RFC 2606).
         buyer = {"first_name": "Test", "last_name": "Booking", "email": f"check-{secrets.token_hex(6)}@example.org"}
-        order = {"service_id": service["id"], "slot_id": first["id"], "buyer": buyer}
+        order = {"service_id": service["id"], "slot_id": first["id"], "buyer": buyer, "party_size": 1}
         agent, repeat = self.agent(), str(uuid.uuid4())
         made = self.ask(agent, CREATE, order, repeat=repeat)
         if made.code or not filled(made.booking.get("id")):
@@ -496,6 +499,11 @@ class Check(level_1.Check):
         again = self.ask(agent, CREATE, order, repeat=repeat)
         if again.booking.get("id") != made.booking["id"]:
             self.fail("repeat", f"the same request: {again.booking.get('id') or again}, not {made.booking['id']}")
+        elif again.credential != made.credential:
+            self.fail("repeat", "the same request: the answer has not the same credential")
+        stranger = self.ask(self.agent(), CREATE, order, repeat=repeat)
+        if stranger.booking.get("id") == made.booking["id"]:
+            self.fail("repeat", "another agent with the same idempotency_key got this booking too")
         changed = self.ask(agent, CREATE, {**order, "notes": "Another request"}, repeat=repeat)
         if not changed.refused("idempotency_conflict"):
             self.fail("repeat", f"another request with the same idempotency_key: {changed}")
@@ -559,6 +567,7 @@ class Check(level_1.Check):
 
         bare = agent.sign(GET, asked, credential=credential)
         del bare["_meta"]["usp"]["authorization"]["proof"]
+        bare["_meta"]["usp"]["authorization"]["mechanism"] = "booking_scoped_credential"
         reply = self.call(GET, bare)
         if not reply.refused(*NO_PROOF):
             self.fail("proof-missing", f"{GET} with only the credential: {reply}")
@@ -572,6 +581,8 @@ class Check(level_1.Check):
             "without a signature, with alg none": {"header": {"alg": "none"}},
             "made for REST": {"header": {"typ": "dpop+jwt"}},
             "with the name of another curve": {"header": {"jwk": {**agent.jwk, "crv": "X448"}}},
+            "with the private key": {"header": {"jwk": {**agent.jwk, "d": base64url(agent.seed)}}},
+            "with a claim that USP does not have": {"claims": {"other": 1}},
         }.items():
             reply = self.call(GET, agent.sign(GET, asked, credential=credential, **false))
             if not reply.refused("pop_proof_invalid"):
@@ -587,11 +598,15 @@ class Check(level_1.Check):
         others = [unknown] + ([self.ask(agent, GET, {"booking_id": rival}, credential=credential)] if rival else [])
         if not all(reply.refused() for reply in others) or len({reply.code for reply in others}) > 1:
             self.fail("one-booking", f"a booking that does not exist: {unknown}; that of another agent: {others[-1]}")
+        reply = self.ask(self.agent(), GET, asked)
+        if not reply.refused():
+            self.fail("one-booking", f"another agent without the credential: {reply}")
 
     def check_cancel(self, agent, made, service, slot):
         number, credential = made.booking["id"], made.credential["value"]
         asked = {"booking_id": number}
-        reply = self.ask(agent, CANCEL, asked, credential=credential, repeat=str(uuid.uuid4()))
+        repeat = str(uuid.uuid4())
+        reply = self.ask(agent, CANCEL, asked, credential=credential, repeat=repeat)
         if reply.code or reply.booking.get("status") != "canceled" or not part(reply.booking, "cancellation"):
             self.fail("cancel", reply.code or f"status is {reply.booking.get('status')!r}, or cancellation is missing")
             return
@@ -600,9 +615,12 @@ class Check(level_1.Check):
         # The credential may end with the booking: USP asks for that in section 10.1.6.
         if not found.protocol and found.booking.get("status") != "canceled":
             self.fail("cancel", f"afterwards the status is {found.booking.get('status')!r}")
+        same = self.ask(agent, CANCEL, asked, credential=credential, repeat=repeat)
+        if not same.refused() and same.booking.get("status") != "canceled":
+            self.fail("repeat", f"the same request to cancel: {same}")
         again = self.ask(agent, CANCEL, asked, credential=credential, repeat=str(uuid.uuid4()))
-        if not again.code:
-            self.fail("cancel", "it could be cancelled twice")
+        if not again.refused() and again.code != "invalid_transition":
+            self.fail("cancel", f"a second attempt: {again}")
         if slot["id"] not in self.offered(service, slot):
             self.fail("time-freed", slot["start"])
 

@@ -1,6 +1,6 @@
 # Level 1 for WordPress
 
-A second plugin, for [level 1](../../README.md#level-1-in-outline) of the small-provider profile. Agents can ask which services a provider offers and when it has time. They cannot book or change anything. The answers come from the booking plugin that the provider already uses.
+A second plugin, for [level 1](../profile.md#level-1) of the small-provider profile. Agents can ask which services a provider offers and when it has time. They cannot book or change anything. The answers come from the booking plugin that the provider already uses.
 
 It is a version for trying out. It is not in the WordPress plugin directory. The profile and the protocol that it uses are drafts, so it can change.
 

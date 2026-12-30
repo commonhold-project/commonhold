@@ -1,6 +1,6 @@
 # Tools for level 0 and level 1
 
-Three programs for the [small-provider profile](../README.md#level-0-in-outline). For level 0, `generate.py` writes the files from an existing website and `check.py` checks them. For level 1, `check_level_1.py` [checks the endpoint](#checking-level-1). For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead, and [another](wordpress/level-1.md) for level 1. The profile is an outline, so the fields are a proposal and can change.
+Three programs for the [small-provider profile](profile.md). For level 0, `generate.py` writes the files from an existing website and `check.py` checks them. For level 1, `check_level_1.py` [checks the endpoint](#checking-level-1). For websites on WordPress there is a [plugin](wordpress/README.md) with a form instead, and [another](wordpress/level-1.md) for level 1. The profile is a draft, so its requirements can change.
 
 All need Python 3.11 or later and nothing else; on Windows, `check_level_1.py` also needs the package `tzdata`. They read public HTTPS addresses only, at most 40 documents, use no proxy and stop after two minutes. Addresses with `salon.example` are placeholders; `--dir example` runs a program on the [example](example/) in this folder.
 
@@ -27,7 +27,7 @@ It does not sign anything and does not read Microdata or RDFa. It does not read 
 python3 check.py https://salon.example/
 ```
 
-- **Errors: a proposed field is missing or malformed.** The program finds the catalogue through the `<link>` element, the HTTP `Link` header or the well-known files, reads the entries of type `application/ld+json` and reports on the one that comes closest to the profile.
+- **Errors: a requirement of [level 0](profile.md#level-0) is not met.** The program finds the catalogue through the `<link>` element, the HTTP `Link` header or the well-known files, reads the entries of type `application/ld+json` and reports on the one that comes closest to the profile.
 - **Warnings: the description says something that the website does not.** It looks for the name, the contact details, the offers, the prices and the hours in the visible text of the same pages that the generator reads, and of those that the description links to under `url`.
 
 `--json` prints the findings as JSON. The exit code is 1 if there is an error and 2 if the check could not finish.
@@ -47,7 +47,7 @@ A warning is therefore a reason to look, not proof of an error.
 python3 check_level_1.py https://salon.example/
 ```
 
-The program finds the endpoint as an agent would: from the website to the catalogue, to the entry with the Server Card, to the address in the card. Then it asks the questions of [level 1](../README.md#level-1-in-outline), with at most 60 requests; the example in the tests takes 17. It books nothing.
+The program finds the endpoint as an agent would: from the website to the catalogue, to the entry with the Server Card, to the address in the card. Then it asks the questions of [level 1](profile.md#level-1), with at most 60 requests; the example in the tests takes 17. It books nothing.
 
 - **Errors.** The entry or the card is incomplete. The endpoint does not answer without a login in the revision 2026-07-28 of MCP. One of the four reading tools of the [Universal Scheduling Protocol](https://github.com/wix/universal-scheduling-protocol) (USP) is missing or not marked as reading only. Services or free times do not have the form that USP requires, or the answers contradict each other: a free time that is outside the days asked for, that does not last as long as it says, or that is missing when the same day is asked for in another time zone.
 - **Warnings.** No free time was found within four weeks for the first three services, so the form of one could not be checked. A price differs from the description of level 0. Clients with the revision 2025-11-25 of MCP cannot ask without a login. The endpoint answers requests from the pages of other websites; MCP asks servers to refuse invalid origins, but leaves open which ones those are. The endpoint has tools that are not marked as reading only.
@@ -62,7 +62,7 @@ It does not check:
 
 ## Tests
 
-`python3 -m unittest` runs them. The requirements are listed at the top of [`check.py`](check.py), and [`test_check.py`](test_check.py) has a failing example for each of them. The same holds for [`check_level_1.py`](check_level_1.py) and [`test_check_level_1.py`](test_check_level_1.py), whose provider is held in memory and shares no code with the WordPress plugin.
+`python3 -m unittest` runs them. The requirements are those of the [profile](profile.md), and [`test_profile.py`](test_profile.py) keeps both in step. They are listed at the top of [`check.py`](check.py), and [`test_check.py`](test_check.py) has a failing example for each of them. The same holds for [`check_level_1.py`](check_level_1.py) and [`test_check_level_1.py`](test_check_level_1.py), whose provider is held in memory and shares no code with the WordPress plugin.
 
 ## First results
 

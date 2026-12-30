@@ -1,6 +1,6 @@
 # Level 0 for WordPress
 
-A plugin for level 0 of the [small-provider profile](../../README.md#level-0-in-outline). The provider fills in one form, and the plugin publishes the description and the catalogue. The profile is an outline, so the form can change.
+A plugin for level 0 of the [small-provider profile](../profile.md#level-0). The provider fills in one form, and the plugin publishes the description and the catalogue. The profile is an outline, so the form can change.
 
 It is a version for trying out. It is not in the WordPress plugin directory.
 
@@ -19,7 +19,7 @@ The shortcode `[commonhold_business]` shows the same data on a page. That way th
 
 ## What it does
 
-- It publishes only when all [proposed fields](../../README.md#level-0-in-outline) are there and the provider has ticked the box.
+- It publishes only when all [required fields](../profile.md#the-description) are there and the provider has ticked the box.
 - It does not ask for the street, because it can be a private home, and does not fill in the administrator's email address.
 - It makes no calls to other servers and writes no files. Uninstalling it removes what it stored.
 - `updatedAt` changes only when the description or the entry does.

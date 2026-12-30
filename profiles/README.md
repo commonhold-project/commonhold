@@ -121,7 +121,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
-**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. A [second plugin](small-provider/wordpress/level-1.md) is a first endpoint for level 1. One for level 2 is planned.
+**Tooling of this project.** The [generator](small-provider/README.md#writing-the-files) builds the description and the catalogue from an existing website and asks for what it does not find. The [check](small-provider/README.md#checking-them) covers what the tools above do not: whether the description holds the proposed fields, and whether it agrees with the website. For WordPress there is a [plugin](small-provider/wordpress/README.md) with a form that publishes both files. For level 1 there is a [second plugin](small-provider/wordpress/level-1.md) with a first endpoint, and a [check](small-provider/README.md#checking-level-1). One for level 2 is planned.
 
 **Open questions:**
 
@@ -153,6 +153,8 @@ UCP is setting up a [council for local services](https://github.com/Universal-Co
 USP requires more about a service than level 0 holds: how long it takes, where it is provided, and the rules for cancelling, rescheduling, confirming and paying. LatePoint has all of these except the place.
 
 The adapter refuses requests in the earlier revision 2025-11-25 without a login, because it ties their session to a WordPress user. According to the [open issue](https://github.com/WordPress/mcp-adapter/issues/507) on this, ChatGPT and Claude still use revisions with sessions. A session is [optional](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) in that revision, so the plugin answers these requests itself and stores nothing. The official MCP client for Python could then ask without a login. No assistant has been tried.
+
+**How it is checked.** A [program](small-provider/README.md#checking-level-1) finds the endpoint through the catalogue, asks the four questions and checks the answers. What it reports as an error is the current proposal for what level 1 requires. Answers to clients with earlier revisions of MCP are recommended, not required, because they are only needed until the assistants have moved on.
 
 **Open questions:**
 

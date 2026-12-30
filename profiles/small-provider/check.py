@@ -347,24 +347,30 @@ def weight(findings):
 
 
 class Check:
+    errors, warnings = ERRORS, WARNINGS
+
     def __init__(self, website, source, now=None):
         self.website, self.source = website, source
         self.now = now or datetime.now(timezone.utc)
         self.findings = []  # (level, requirement, detail)
 
     def fail(self, requirement, detail=""):
-        level = "error" if requirement in ERRORS else "warning"
-        assert requirement in ERRORS or requirement in WARNINGS
+        level = "error" if requirement in self.errors else "warning"
+        assert requirement in self.errors or requirement in self.warnings
         self.findings.append((level, requirement, printable(detail)))
 
-    def run(self):
+    def find_entries(self):
+        """The entries of the catalogue that the website leads to, and its address."""
         try:
             html, self.website, headers = self.source.read(self.website)
         except Unreadable as error:
             self.fail("website", str(error))
-            return self.findings
+            return None
         self.domain = domain(self.website)
-        found = self.find_catalogue([*links_in_header(headers), *Page(html).catalogues])
+        return self.find_catalogue([*links_in_header(headers), *Page(html).catalogues])
+
+    def run(self):
+        found = self.find_entries()
         if not found:
             return self.findings
         entries, address = found
@@ -579,13 +585,18 @@ def main():
     parser.add_argument("--json", action="store_true", help="print the findings as JSON")
     options = parser.parse_args()
     source = Folder(options.dir, options.website) if options.dir else Web()
-    findings = Check(options.website, source).run()
+    return report(Check(options.website, source), options.json)
+
+
+def report(check, as_json):
+    """Run a check and print what it found."""
+    findings = check.run()
     errors = sum(level == "error" for level, _, _ in findings)
-    if options.json:
+    if as_json:
         print(json.dumps([dict(zip(("level", "requirement", "detail"), f)) for f in findings], indent=2))
     else:
         for level, requirement, detail in findings:
-            text = {**ERRORS, **WARNINGS}[requirement]
+            text = {**check.errors, **check.warnings}[requirement]
             print(f"{level}: {requirement}. Not met: {text}" + (f" ({detail})" if detail else ""))
         print(f"{errors} errors, {len(findings) - errors} warnings")
     return 1 if errors else 0

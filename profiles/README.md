@@ -44,6 +44,28 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
+**What registries do with it.** Five public registries that offer ARD's search were asked through their own interfaces.
+
+| Registry | Entries of type `application/ld+json` |
+|---|---|
+| [Ora](https://ora.ai/api/ard) | Four. One is a coffee roaster in Bucharest that describes itself in schema.org terms inside [its catalogue](https://guido.ro/.well-known/ai-catalog.json), without a signature |
+| [Desvela](https://agenticresourcediscovery.org/ref_implementations/#desvela-ard-registry) | At least one, a dataset. It lists a domain on request, free of charge |
+| [GitHub Agent Finder, Hugging Face, Cisco AI Catalog](https://agenticresourcediscovery.org/ref_implementations/) | None found |
+
+So the idea is not new, and two registries accept such entries. Ora returned the coffee roaster first for a query in Romanian that used words from its description. For a similar query in English it was not among the first five results.
+
+**Where small providers can put the files.** According to the providers' own pages, unless noted otherwise:
+
+| Website runs on | File under `/.well-known/` | Element in the page head |
+|---|---|---|
+| WordPress on own hosting | Yes, by upload or plugin. One [plugin](https://wordpress.org/plugins/galimany-ai-discovery-catalog/) already writes a catalogue, but lists pages, not the business | Yes, by the same plugin |
+| WordPress.com | Paid plans have [SFTP](https://wordpress.com/support/sftp/) and [plugins](https://wordpress.com/support/plugins/install-a-plugin/) | Paid plans, by plugin |
+| Shopware | [Built in](https://developer.shopware.com/docs/guides/plugins/plugins/storefront/templates/agentic-files.html) since 6.7.12.0, to be switched on per sales channel | Not checked |
+| Webflow | [Business plan](https://webflow.com/updates/expanded-well-known-file-support) and higher | Not checked |
+| Framer | [Pro plan](https://framer.com/help/articles/well-known-files) and higher | Not checked |
+| Squarespace | No statement found | [Core plan](https://support.squarespace.com/hc/en-us/articles/205815908) and higher |
+| Wix | No, according to its [community manager](https://forum.wixstudio.com/t/how-to-access-well-known-folder/35173/19) on 2025-05-01; no later answer was found | [Yes](https://support.wix.com/en/article/wix-editor-embedding-custom-code-on-your-site), with a connected domain |
+
 **Tools that exist.** The profile should use them and not repeat them. The AI Catalog project has a [command-line validator](https://github.com/Agent-Card/ai-catalog-cli), a [TypeScript SDK](https://github.com/Agent-Card/ai-catalog-typescript) that verifies signatures, and an [explorer](https://github.com/Agent-Card/ai-catalog-explorer) that writes a catalogue from a form. ARD has a [conformance tool](https://github.com/ards-project/ard-spec/tree/main/conformance), which does not verify signatures.
 
 **Planned tooling.** What remains is a generator that builds the description and the catalogue from an existing website, and a check of what the tools above do not cover: whether the description holds the fields that the profile requires, and whether it agrees with the website. For levels 1 and 2, a reference endpoint.
@@ -53,8 +75,9 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 1. *Is a signature required on level 0?* A file fetched from the provider's own domain over HTTPS already shows where it comes from. A signature helps when an index passes on a copy. It costs the provider a key to keep and a file to renew before it expires.
 2. *Is the description a file of its own or part of the catalogue?* AI Catalog allows both. One file is simpler to host; two files let the website keep the description it may already have.
 3. *Which fields are required?* Services, prices and opening hours have schema.org terms. No terms were found for deposits and cancellation (`GAP-SEM-01`).
-4. *Can small providers host these files?* It has not been checked which site builders and hosts allow a file under `/.well-known/`, a `<link>` element in the page head or a JSON file of the provider's own.
-5. *Does any index use such an entry?* It has not been checked what the existing registries do with an entry of this type.
+4. *What about builders without `/.well-known/`?* On Wix only the `<link>` element is left, with the catalogue at another address. ARD requires every consumer to follow that element. Whether the registries do has not been checked. Jimdo, IONOS and Strato have not been checked at all.
+5. *Who acts on such an entry?* Registries list it. Whether any agent answers a person with it is not known.
+6. *In which languages does a provider write `representativeQueries`?* The two queries above suggest that it matters, but they are not a test.
 
 ## User-owned agent
 

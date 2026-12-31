@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.6, draft, 2026-12-31. [Changes](#changes)
+Version 0.7, draft, 2026-12-31. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Only [one implementation](#implementations) so far comes from outside this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -125,23 +125,28 @@ The tools are those of USP. Each answers in `structuredContent`.
 | `usp_services_lookup` | `ids` | None | `services`, `messages` |
 | `usp_availability_query` | `service_id`, `start_date`, `end_date` | `date_bounds_timezone`; `cursor`, if it returns one | `service_id`, `slots`, `business_timezone`, `applied_date_bounds_timezone`, and `pagination` if there is more than one page |
 
-Three forms of USP are easy to miss:
+Four forms of USP are easy to miss:
 
 - The answers carry the version as `"usp": { "version": "2026-08-20" }`. The check looks at it in the list and in the free times.
 - Amounts are whole numbers in the smallest unit of the currency: `3850` for the `"38.50"` of level 0.
 - Durations have the form `PT45M`.
+- `start_date` and `end_date` are days, such as `2027-01-05`, or times with an offset, such as `2027-01-05T08:30:00+02:00`. `date_bounds_timezone` says where a day begins and ends. It does not change a time with an offset. The check asks for days only.
 
 | Name | | Requirement | From |
 |---|---|---|---|
 | `services` | Must | `usp_services_list` returns at least one service. Each has an `id` of its own, `business_id`, `name`, `type`, `duration`, `pricing`, `channel` and `policies`, and price, payment and duration do not contradict each other. `business_id` can be the domain of the website. | USP, 3.3, 3.7 to 3.9 and 3.11 |
 | `service` | Must | `usp_services_get` returns the same service as the list: the fields that `services` names have the same values in both. It can have more fields. | USP, 3.12.3 and 3.13 |
-| `lookup` | Must | `usp_services_lookup` returns the services it knows. For each unknown one, `messages` has an entry with the `code` `service_unresolved` and its place in the question as `path`: `$.ids[0]` for the first. | USP, 3.12.4; the message is recommended there |
+| `lookup` | Must | `usp_services_lookup` returns the services it knows, in any order and each only once, even if it was asked for twice. For each unknown one, `messages` has an entry with the `code` `service_unresolved` and its place in the question as `path`: `$.ids[0]` for the first. | USP, 3.12.4; the message is recommended there |
 | `unknown-service` | Must | `usp_services_get` and `usp_availability_query` answer a question about a service that does not exist with an error, either of JSON-RPC or of the tool (`isError`). | USP, 9.4.1, which asks for the first form |
 | `free-times` | Must | `usp_availability_query` answers for seven days at a time, the first and the last included. It may refuse more. If there is more than one page, the check follows the cursor. Each free time has an `id` of its own, `service_id`, `state`, and a `start` and an `end` that fit the `duration`. | USP, 4.1 and 4.3.1; seven days: profile |
 | `days` | Must | Free times are within the days that were asked for, in the future and in order of their start. The start decides, not the end. | USP, 4.3.1; in the future: profile |
-| `time-zone` | Must | The days are read in the time zone in `date_bounds_timezone`, otherwise in the provider's own. The answer names the one that was used in `applied_date_bounds_timezone` and the provider's own in `business_timezone`, both in the form `Europe/Berlin`. | USP, 4.3.1 |
+| `time-zone` | Must | The days are read in the time zone in `date_bounds_timezone`, otherwise in the provider's own. The answer names the one that was used in `applied_date_bounds_timezone` and the provider's own in `business_timezone`, both in the form `Europe/Berlin`. [An example](#a-day-in-another-time-zone) is below. | USP, 4.3.1 |
 | `free-time-found` | Should | There is a free time within four weeks. Without one the check cannot look at its form. | Profile |
 | `price-agrees` | Should | A service with the same name costs the same as in the description of level 0. | Profile |
+
+#### A day in another time zone
+
+A business in Helsinki has a free time on Tuesday, 5 January 2027, at 08:30. In Los Angeles it is then 22:30 on Monday, 4 January. A question for 4 January with `date_bounds_timezone` `America/Los_Angeles` has to return this time, and the same question for 5 January must not. Without `date_bounds_timezone`, it belongs to 5 January, the day in Helsinki.
 
 ## Level 2
 
@@ -298,6 +303,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.7, 2026-12-31.** `lookup` on level 1 says what happens when a service is asked for twice, and the check asks for one twice. The difference between a day and a time with an offset and an example with two time zones are new explanations. All three were unclear to the [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8240096471).
 - **0.6, 2026-12-31.** `service` on level 1 compares all fields that a service needs. Before, the check did not notice another `business_id`, `type`, `channel` or `policies`. A [report from outside the project](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8238656165) showed this for `business_id`.
 - **0.5, 2026-12-30.** After a [trial with an assistant](README.md#first-results), `earlier-clients` on level 1 includes requests without the header `MCP-Protocol-Version`. Not meeting it still gives a warning and no error.
 - **0.4, 2026-12-30.** Level 2 says more about refusals, repeated requests, the inputs and the proof. The check also tries a repeated cancellation, an `idempotency_key` of another agent, a proof without the credential, a proof with the private key or an unknown claim, and the `confirmation_mode` of level 1.

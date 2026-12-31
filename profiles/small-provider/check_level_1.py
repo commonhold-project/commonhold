@@ -475,7 +475,7 @@ class Check(check.Check):
         except Unreadable as error:
             self.fail("service", str(error))
         try:
-            answer = self.endpoint.call("usp_services_lookup", {"ids": [UNKNOWN, first["id"]]})
+            answer = self.endpoint.call("usp_services_lookup", {"ids": [UNKNOWN, first["id"], first["id"]]})
             found = [service.get("id") for service in objects(answer.get("services"))]
             named = [item.get("path") for item in objects(answer.get("messages")) if item.get("code") == "service_unresolved"]
             if found != [first["id"]]:

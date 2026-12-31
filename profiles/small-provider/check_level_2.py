@@ -471,15 +471,19 @@ class Check(level_1.Check):
         """Two free times an hour or more apart, far enough away to be cancelled."""
         notice = duration(part(part(service, "policies"), "cancellation").get("no_cancellation_after")) or timedelta()
         earliest = self.now + notice + NOTICE
+        first = None
         for week in range(level_1.WEEKS):
             day = (earliest + timedelta(days=7 * week)).date()
             slots = self.free_times(service, day, day + timedelta(days=6))
             if slots is None:
                 return None
             slots = [slot for slot in slots if moment(slot["start"]) >= earliest]
-            if slots and moment(slots[-1]["start"]) >= moment(slots[0]["end"]) + timedelta(hours=1):
-                return slots[0], slots[-1]
-        self.fail("test-times", f"none within {level_1.WEEKS} weeks from {earliest:%Y-%m-%d}")
+            if not slots:
+                continue
+            first = first or slots[0]
+            if moment(slots[-1]["start"]) >= moment(first["end"]) + timedelta(hours=1):
+                return first, slots[-1]
+        self.fail("test-times", f"no two within {level_1.WEEKS} weeks from {earliest:%Y-%m-%d}")
         return None
 
     def free_times(self, *question):

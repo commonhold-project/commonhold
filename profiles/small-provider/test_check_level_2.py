@@ -294,11 +294,20 @@ def served(**headers):
     return make
 
 
-class Full(Bookable):
-    """Never has a free time."""
+class Few(Bookable):
+    """Has only the free times that start at the given moments."""
+
+    def __init__(self, *starts):
+        super().__init__()
+        self.starts = starts
 
     def usp_availability_query(self, **asked):
-        return {**super().usp_availability_query(**asked), "slots": [], "pagination": {"cursor": None, "has_more": False}}
+        slots, more = [], {}
+        while more is not None:
+            found = super().usp_availability_query(**{**asked, **more})
+            slots += [slot for slot in found["slots"] if slot["start"][:16] in self.starts]
+            more = {"cursor": found["pagination"]["cursor"]} if found["pagination"]["has_more"] else None
+        return {**found, "slots": slots}
 
 
 POLICY = ("authorization", "accepted_mechanisms")
@@ -333,7 +342,10 @@ FAILING = [
     ("test-service", rule(("policies", "payment_timing"), "at_booking")),
     ("test-service", rule(("channel", "type"), "at_buyer_location")),
     ("test-service", rule(("policies", "cancellation"), {"allowed": False})),
-    ("test-times", lambda: Full()),
+    ("test-times", lambda: Few()),
+    ("test-times", lambda: Few("2027-01-05T09:00")),
+    ("test-times", lambda: Few("2027-01-05T09:00", "2027-01-05T09:45")),
+    ("test-times", lambda: Few("2027-01-05T09:00", "2027-02-02T09:00")),
     ("test-times", answer("usp_availability_query", ("business_timezone",), "+01:00")),
     ("booking", answer(CREATE, BOOKING, DELETE)),
     ("booking", answer(CREATE, ("usp",), DELETE)),
@@ -468,6 +480,13 @@ class Variants(Quick):
     def test_a_provider_that_wants_a_nonce(self):
         one = checked(Bookable("nonce"))
         self.assertEqual((one.findings, one.booked), ([], {}))
+
+    def test_two_free_times_in_different_weeks(self):
+        for starts in (("2027-01-05T09:00", "2027-01-12T09:00"), ("2027-01-05T09:00", "2027-01-26T09:00"), ("2027-01-12T09:00", "2027-01-12T09:45", "2027-01-19T09:00")):
+            with self.subTest(starts):
+                salon = Few(*starts)
+                self.assertEqual(checked(salon).findings, [])
+                self.assertEqual({item["slot"]["start"][:16] for item in salon.bookings.values()}, {starts[0], starts[-1]})
 
     def test_notice_for_cancelling(self):
         salon = Bookable()

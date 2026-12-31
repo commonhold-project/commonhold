@@ -137,7 +137,7 @@ class Salon(Pages):
     def usp_services_lookup(self, ids):
         unknown = [position for position, wanted in enumerate(ids) if not self.find(wanted)]
         messages = [{"type": "warning", "code": "service_unresolved", "path": f"$.ids[{n}]"} for n in unknown]
-        return {"services": [self.find(wanted) for wanted in ids if self.find(wanted)], "messages": messages}
+        return {"services": [self.find(wanted) for wanted in dict.fromkeys(ids) if self.find(wanted)], "messages": messages}
 
     def usp_availability_query(self, service_id, start_date, end_date, date_bounds_timezone=None, cursor=None):
         """Open from Tuesday to Friday, 9 to 18; a new page after 20 free times."""
@@ -279,6 +279,7 @@ FAILING = [
     ("lookup", answer(LOOKUP, ("messages",), [])),
     ("lookup", answer(LOOKUP, ("messages", 0, "path"), "$.ids[1]")),
     ("lookup", answer(LOOKUP, ("services",), [])),
+    ("lookup", lambda: Repeating()),
     ("unknown-service", lambda: Generous()),
     ("free-times", answer(FREE, ("business_timezone",), "+01:00")),
     ("free-times", answer(FREE, ("service_id",), DELETE)),
@@ -313,6 +314,13 @@ class Generous(Salon):
 
     def find(self, wanted):
         return super().find(wanted) or {**super().find("s1"), "id": wanted}
+
+
+class Repeating(Salon):
+    """Returns a service as often as it was asked for."""
+
+    def usp_services_lookup(self, ids):
+        return {**super().usp_services_lookup(ids), "services": [self.find(wanted) for wanted in ids if self.find(wanted)]}
 
 
 class Closed(Salon):

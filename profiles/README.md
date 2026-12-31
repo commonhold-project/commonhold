@@ -20,7 +20,7 @@ Rules for every profile in this project:
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
 
-**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.6, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.7, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|

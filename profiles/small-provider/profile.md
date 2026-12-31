@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.7, draft, 2026-12-31. [Changes](#changes)
+Version 0.8, draft, 2026-12-31. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Only [one implementation](#implementations) so far comes from outside this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -213,7 +213,7 @@ A *time* is what one `id` among the free times stands for. If two people are fre
 | `time-kept` | Must | A booked time is no longer among the free times, also while the booking is `pending`. | Profile; for `pending`, USP leaves it open |
 | `double-booking` | Must | A booked time cannot be booked again. | USP, 9.4.2 |
 | `simultaneous` | Must | When several agents want the same time at the same moment, one of them gets it. The check sends six. | Profile |
-| `repeat` | Must | The same request with the same `idempotency_key` and a new proof returns the first answer, with the credential, and makes no second booking. This applies to cancelling as well. Another request with this `idempotency_key` is refused. It counts only together with the key of the agent: another agent that sends it does not get the answer. | USP, 5.3.1 and 9.1.1; for each agent: profile |
+| `repeat` | Must | The same request with the same `idempotency_key` and a new proof returns the first answer, with the credential, and makes no second booking. This applies to cancelling as well, but there the check also accepts a refusal, because the credential may have [ended with the booking](#what-this-version-does-not-cover). Another request with this `idempotency_key` is refused. It counts only together with the key of the agent: another agent that sends it does not get the answer. | USP, 5.3.1, 9.1.1 and 10.1.6; for each agent: profile |
 | `same-answer` | Must | The answer to a booking has the same form whether or not the email address belongs to an earlier customer. | Profile |
 | `look-up` | Must | `usp_bookings_get` returns the booking with its present `status`, and not the credential. | USP, 5.3.2 and 10.1.6 |
 | `cancel` | Must | `usp_bookings_cancel` returns the booking with the `status` `canceled` and with `cancellation`, which is not empty. A second attempt with a new `idempotency_key` is refused. After that, looking it up shows `canceled`, or the credential is refused. | USP, 5.1.1, 5.3.5 and 10.1.6 |
@@ -303,6 +303,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.8, 2026-12-31.** The check of level 2 finds the two free times of `test-times` also when they are in different weeks. Before, it refused a service with one free time a week, although the text allows it. `repeat` says that a repeated cancellation may be refused. The [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8257552718) found both.
 - **0.7, 2026-12-31.** `lookup` on level 1 says what happens when a service is asked for twice, and the check asks for one twice. The difference between a day and a time with an offset and an example with two time zones are new explanations. All three were unclear to the [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8240096471).
 - **0.6, 2026-12-31.** `service` on level 1 compares all fields that a service needs. Before, the check did not notice another `business_id`, `type`, `channel` or `policies`. A [report from outside the project](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8238656165) showed this for `business_id`.
 - **0.5, 2026-12-30.** After a [trial with an assistant](README.md#first-results), `earlier-clients` on level 1 includes requests without the header `MCP-Protocol-Version`. Not meeting it still gives a warning and no error.

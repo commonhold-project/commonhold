@@ -47,6 +47,8 @@ TOOLS = {
     "usp_services_lookup": {"ids"},
     "usp_availability_query": {"service_id", "start_date", "end_date"},
 }
+# What each service has to have (USP, 3.13), and what the list and the single answer have to agree on.
+NEEDED = ("id", "business_id", "name", "type", "duration", "pricing", "channel", "policies")
 UNKNOWN = "no-such-service-7f3a"
 NO_MINOR_UNIT = {"CLP", "ISK", "JPY", "KRW", "PYG", "UGX", "VND", "XAF", "XOF"}
 
@@ -467,7 +469,7 @@ class Check(check.Check):
         first = services[0]
         try:
             found = part(self.endpoint.call("usp_services_get", {"service_id": first["id"]}), "service")
-            different = [key for key in ("id", "name", "duration", "pricing") if found.get(key) != first.get(key)]
+            different = [key for key in NEEDED if found.get(key) != first.get(key)]
             if different:
                 self.fail("service", f"{first['id']!r}: {', '.join(different)}")
         except Unreadable as error:

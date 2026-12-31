@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.5, draft, 2026-12-30. [Changes](#changes)
+Version 0.6, draft, 2026-12-31. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Every implementation so far comes from this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -134,7 +134,7 @@ Three forms of USP are easy to miss:
 | Name | | Requirement | From |
 |---|---|---|---|
 | `services` | Must | `usp_services_list` returns at least one service. Each has an `id` of its own, `business_id`, `name`, `type`, `duration`, `pricing`, `channel` and `policies`, and price, payment and duration do not contradict each other. `business_id` can be the domain of the website. | USP, 3.3, 3.7 to 3.9 and 3.11 |
-| `service` | Must | `usp_services_get` returns the same service as the list. | USP, 3.12.3 |
+| `service` | Must | `usp_services_get` returns the same service as the list: the fields that `services` names have the same values in both. It can have more fields. | USP, 3.12.3 and 3.13 |
 | `lookup` | Must | `usp_services_lookup` returns the services it knows. For each unknown one, `messages` has an entry with the `code` `service_unresolved` and its place in the question as `path`: `$.ids[0]` for the first. | USP, 3.12.4; the message is recommended there |
 | `unknown-service` | Must | `usp_services_get` and `usp_availability_query` answer a question about a service that does not exist with an error, either of JSON-RPC or of the tool (`isError`). | USP, 9.4.1, which asks for the first form |
 | `free-times` | Must | `usp_availability_query` answers for seven days at a time, the first and the last included. It may refuse more. If there is more than one page, the check follows the cursor. Each free time has an `id` of its own, `service_id`, `state`, and a `start` and an `end` that fit the `duration`. | USP, 4.1 and 4.3.1; seven days: profile |
@@ -295,6 +295,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.6, 2026-12-31.** `service` on level 1 compares all fields that a service needs. Before, the check did not notice another `business_id`, `type`, `channel` or `policies`. A [report from outside the project](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8238656165) showed this for `business_id`.
 - **0.5, 2026-12-30.** After a [trial with an assistant](README.md#first-results), `earlier-clients` on level 1 includes requests without the header `MCP-Protocol-Version`. Not meeting it still gives a warning and no error.
 - **0.4, 2026-12-30.** Level 2 says more about refusals, repeated requests, the inputs and the proof. The check also tries a repeated cancellation, an `idempotency_key` of another agent, a proof without the credential, a proof with the private key or an unknown claim, and the `confirmation_mode` of level 1.
 - **0.3, 2026-12-30.** Level 2 is new: booking, looking up and cancelling an appointment that is paid on site. Levels 0 and 1 ask for the same as before.

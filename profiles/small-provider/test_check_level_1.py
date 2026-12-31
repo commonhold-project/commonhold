@@ -273,6 +273,8 @@ FAILING = [
     ("services", listed(("policies", "payment_timing"), DELETE)),
     ("services", listed(("policies", "payment_timing"), "deposit_required")),
     ("service", answer(GET, ("service", "pricing", "amount"), 3300)),
+    ("service", answer(GET, ("service", "business_id"), "other.example")),
+    ("service", answer(GET, ("service", "policies", "confirmation_mode"), "manual")),
     ("service", instead(GET, lambda _: 500)),
     ("lookup", answer(LOOKUP, ("messages",), [])),
     ("lookup", answer(LOOKUP, ("messages", 0, "path"), "$.ids[1]")),

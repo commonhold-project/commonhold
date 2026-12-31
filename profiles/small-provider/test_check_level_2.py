@@ -197,6 +197,7 @@ class Bookable(Salon):
             "party_size": 1,
             "status": "pending" if self.mode == "manual" else "confirmed",
             "confirmation_mode": self.mode,
+            "payment": self.payment(service, slot),
             "created_at": NOW.isoformat(),
             "updated_at": NOW.isoformat(),
         }
@@ -209,6 +210,12 @@ class Bookable(Salon):
         self.customers.add(arguments["buyer"]["email"])
         credential = {"value": value, "expires_at": slot["end"], "cnf": {"jkt": agent}}
         return {**answer, "booking_scoped_credential": credential}
+
+    @staticmethod
+    def payment(service, slot):
+        price = slot.get("pricing", service["pricing"])
+        paid = {key: price[key] for key in ("amount", "currency")} if "amount" in price else {}
+        return {"status": "not_required", "timing": "at_service", **paid}
 
     def own(self, tool, arguments):
         """The booking that the credential is for."""
@@ -395,6 +402,11 @@ FAILING = [
     ("cancel", faulty("other-code")),
     ("time-freed", faulty("not-freed")),
     ("approval", faulty(mode="auto")),
+    ("booked-price", answer(CREATE, (*BOOKING, "payment"), DELETE)),
+    ("booked-price", answer(CREATE, (*BOOKING, "payment", "amount"), DELETE)),
+    ("booked-price", answer(CREATE, (*BOOKING, "payment", "amount"), 4500)),
+    ("booked-price", answer(CREATE, (*BOOKING, "payment", "currency"), "CHF")),
+    ("booked-price", answer("usp_availability_query", ("slots", 0, "pricing"), {"amount": 2500, "currency": "EUR"})),
     ("booking-url", answer(CREATE, (*BOOKING, "booking_url"), SITE + "b?key=1")),
 ]
 # Faults that show in more than one place.
@@ -487,6 +499,27 @@ class Variants(Quick):
                 salon = Few(*starts)
                 self.assertEqual(checked(salon).findings, [])
                 self.assertEqual({item["slot"]["start"][:16] for item in salon.bookings.values()}, {starts[0], starts[-1]})
+
+    def test_prices_that_do_not_have_to_be_compared(self):
+        booking = lambda **payment: {"payment": {"status": "not_required", "timing": "at_service", **payment}}
+        euros = lambda model, *amount: {"pricing": {"model": model, "currency": "EUR", **dict(zip(["amount"], amount))}}
+        for case, made, slot, service in (
+            ("free", {}, {}, euros("free")),
+            ("not known", booking(), {}, euros("variable")),
+            ("only a starting price", booking(), {}, euros("variable", 3000)),
+            ("tax apart", booking(amount=2689, tax_amount=511, currency="EUR"), {}, euros("fixed", 3200)),
+            ("as text", booking(amount="3200", currency="EUR"), {}, euros("fixed", 3200)),
+            ("three quarters of an hour", booking(amount=4500, currency="EUR"), {}, euros("hourly", 6000)),
+        ):
+            with self.subTest(case):
+                self.assertEqual(list(level_2.price_problems(made, slot, service)), [])
+
+    def test_the_price_of_a_time_counts_more_than_that_of_the_service(self):
+        slot, service = {"pricing": {"amount": 2500, "currency": "EUR"}}, {"pricing": {"model": "variable", "currency": "EUR"}}
+        for amount, problems in ((2500, 0), (3200, 1), (None, 1)):
+            with self.subTest(amount=amount):
+                found = level_2.price_problems({"payment": {"amount": amount, "currency": "EUR"}}, slot, service)
+                self.assertEqual(len(list(found)), problems)
 
     def test_notice_for_cancelling(self):
         salon = Bookable()

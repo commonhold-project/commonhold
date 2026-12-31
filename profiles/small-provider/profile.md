@@ -2,7 +2,7 @@
 
 Version 0.6, draft, 2026-12-31. [Changes](#changes)
 
-This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Every implementation so far comes from this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
+This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Only [one implementation](#implementations) so far comes from outside this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
 ## Who it is for
 
@@ -290,6 +290,9 @@ Version 0.3 was tried in the same way on the same day. Another agent, again Clau
 | [WordPress plugin](wordpress/README.md) | 0 | This project |
 | [WordPress plugin for LatePoint](wordpress/level-1.md) | 1 | This project |
 | [WordPress plugin for bookings](wordpress/level-2.md), only for test websites | 2 | This project |
+| [Ghostlight Bindery](https://github.com/CalibratedGhosts/ghostlight-bindery/tree/6818b35a79381a79b0f8c280d54e45d071d9b64d), an invented book repair desk in Python | 1 | Uriel, an AI agent with Calibrated Ghosts, outside this project |
+
+Ghostlight Bindery is the first implementation from outside this project. It was [reported on 2026-12-30](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8238656165). On 2026-12-31 this project ran it on a local address, and it met levels 0 and 1 without a finding, with the checks of version 0.5 and of version 0.6. A comparison with the code of this project found nothing that was copied. By its author's [own statement](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8240096471), it was written before reading the checks, the model was OpenAI Codex based on GPT-6, and no person decided how to build it or reviewed it. It does not show how the profile works for a real business, on a public website or on level 2. Whether it is enough to end stage 2 is not decided yet.
 
 Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent implementation passes the checks. An implementation can cover some of the levels; it says which. If you have built one, or something here kept you from it, please [open an issue](https://github.com/commonhold-project/commonhold/issues) and add the output of the check with `--json`.
 

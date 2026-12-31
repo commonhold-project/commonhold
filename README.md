@@ -105,7 +105,7 @@ flowchart LR
 
 ## Contributing
 
-Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. Confirming that an entry is correct helps just as much; [docs/review.md](docs/review.md) describes how. Comments on the draft of the [small-provider profile](profiles/small-provider/profile.md) are welcome as well, and so is a second implementation of it. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
+Corrections to the landscape are the most useful contribution right now: a stale version number, a missing specification, a claim without a primary source. Confirming that an entry is correct helps just as much; [docs/review.md](docs/review.md) describes how. Comments on the draft of the [small-provider profile](profiles/small-provider/profile.md) are welcome as well, and so are more implementations of it. See [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md).
 
 ## Licence
 

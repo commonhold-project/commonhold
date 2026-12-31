@@ -77,7 +77,7 @@ The requirements are those of [level 2](profile.md#level-2):
 - **Double bookings.** A booked time cannot be booked again. When six agents want the same time at the same moment, one of them gets it. A repeated request does not book twice.
 - **Attacks.** Refused are: a request without a proof, a proof that is old, used before, changed, not signed or made for another website or tool, a credential with another key or for another booking, a proof without the credential, and a key that comes with another profile.
 - **Privacy.** A second booking with the same email address gets the same kind of answer as the first, so nobody learns who is a customer. The answer does not show which other bookings exist.
-- **Warnings.** A booking does not wait for approval by the business, or the answer links to a page about it. USP allows both.
+- **Warnings.** A booking does not wait for approval by the business, does not name the price that was known before, or links to a page about it. USP allows all three for payment on site.
 
 The person is called Test Booking and has a random address at `example.org`, a name that is [reserved for examples](https://www.rfc-editor.org/rfc/rfc2606). The program cancels what it booked, also after an error or Ctrl+C. If that fails, it prints the numbers of the bookings that are left. A provider with a limit on bookings by agents can refuse the check with `rate_limited` when it is run several times in a row.
 

@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.8, draft, 2026-12-31. [Changes](#changes)
+Version 0.9, draft, 2026-12-31. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Only [one implementation](#implementations) so far comes from outside this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -12,7 +12,7 @@ A provider is a business, freelancer, public body or individual that offers info
 |---|---|---|---|
 | 0 · Described | Two files on its website, or one | Read who the provider is, where, when it is open and what it offers | `GAP-COM-01`, `GAP-DISC-02` |
 | 1 · Queryable | Level 0 and an endpoint that only reads and needs no login | Ask for services and free appointments | `GAP-COM-01`, in part `GAP-SEM-02` |
-| 2 · Transactional | Level 1, three tools for booking and a file that says how an agent proves who it is | Book an appointment that is paid on site, look it up and cancel it | In part `GAP-ID-01` and `GAP-SEM-01` |
+| 2 · Transactional | Level 1, three tools for booking and a file that says how an agent proves who it is | Book an appointment that is paid on site, look it up and cancel it | In part `GAP-ID-01`, `GAP-SEM-01` and `GAP-TXN-04` |
 
 Levels 1 and 2 are only for providers that take appointments. Others stay on level 0. Each level is optional: a provider can stop at any of them.
 
@@ -219,6 +219,7 @@ A *time* is what one `id` among the free times stands for. If two people are fre
 | `cancel` | Must | `usp_bookings_cancel` returns the booking with the `status` `canceled` and with `cancellation`, which is not empty. A second attempt with a new `idempotency_key` is refused. After that, looking it up shows `canceled`, or the credential is refused. | USP, 5.1.1, 5.3.5 and 10.1.6 |
 | `time-freed` | Must | A cancelled time is among the free times again. | USP, 5.3.5 |
 | `approval` | Should | A booking is `pending` until the business approves it. A new key costs an agent nothing, so a limit for each key does not stop false bookings. | Profile |
+| `booked-price` | Should | If the price was known before, at the service or at the free time, `payment` in the booking has it as `amount` and `currency`. If `tax_amount` is given, `amount` is the price without it. For a price per hour, `amount` is the price for the whole appointment, which the check does not calculate. | Profile; USP leaves it open for payment on site, 5.2 and 8.5.1 |
 | `booking-url` | Should | The answer has no `booking_url`. Such a page can show what is stored about a customer, and nobody has proved that the email address is theirs. | Profile |
 
 ### The proof
@@ -280,6 +281,7 @@ The check of level 2 makes real bookings and cancels them. Run it on a test webs
 - **All of AI Catalog, MCP and USP.** The checks test what is listed here. A provider that meets level 1 or level 2 does not conform to USP as a whole: level 1 needs no USP profile file, for example, and level 2 leaves out most of what USP can do with a booking. MCP recommends authentication for all connections. Level 1 does without, because the answers are public, and USP allows that in section 10.1.6.
 - **Other ways to book.** Paying online, moving a booking, reserving a time, booking for several people or for somebody else (`recipient` in USP) and services at the customer's home are left out. So is handing the person over to the provider's own booking page.
 - **Who the agent is, and whether the person agreed.** A key shows that two requests come from the same caller, and no more (`GAP-ID-01`). Nothing shows the provider that a person has seen and approved the booking (`GAP-UI-03`).
+- **The price that the person saw.** The booking tool has no input for it (`GAP-TXN-04`). If the price changes while the person decides, the provider cannot notice. With `booked-price` the agent can see it, but only after the booking.
 - **The end of a credential.** USP says in section 10.1.6 that the credential ends when the booking is cancelled. An agent without an account then cannot look up that the business has refused its booking. The check accepts both.
 - **Stock and the price of a certain job.** No specification for these questions has been examined yet.
 
@@ -303,6 +305,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.9, 2026-12-31.** `booked-price` on level 2 is new: the booking names the price. Not meeting it gives a warning and no error.
 - **0.8, 2026-12-31.** The check of level 2 finds the two free times of `test-times` also when they are in different weeks. Before, it refused a service with one free time a week, although the text allows it. `repeat` says that a repeated cancellation may be refused. The [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8257552718) found both.
 - **0.7, 2026-12-31.** `lookup` on level 1 says what happens when a service is asked for twice, and the check asks for one twice. The difference between a day and a time with an offset and an example with two time zones are new explanations. All three were unclear to the [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8240096471).
 - **0.6, 2026-12-31.** `service` on level 1 compares all fields that a service needs. Before, the check did not notice another `business_id`, `type`, `channel` or `policies`. A [report from outside the project](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8238656165) showed this for `business_id`.

@@ -35,7 +35,7 @@ import check
 import check_level_1 as level_1
 import ed25519
 from check import Unreadable, filled, objects
-from check_level_1 import duration, moment, part
+from check_level_1 import duration, moment, part, whole
 
 QUESTIONS = 90  # requests to the endpoint; then it only cancels what it booked
 SECONDS = 60  # for all of them; after that it only cancels as well
@@ -82,6 +82,7 @@ ERRORS = {
 }
 WARNINGS = {
     "approval": "A booking by an agent waits until the business approves it.",
+    "booked-price": "The booking names the price, so that the agent sees whether it has changed.",
     "booking-url": "The answer has no link to a page about the booking, which could show data about the customer.",
 }
 
@@ -246,6 +247,24 @@ def booking_problems(booking, slot, service, buyer, now):
     for key in ("created_at", "updated_at"):
         if not moment(booking.get(key)):
             yield f"{key} is not a time with an offset"
+
+
+def price_problems(booking, slot, service):
+    """Whether the booking has the price that could be read before it was made."""
+    pricing, special, payment = part(service, "pricing"), part(slot, "pricing"), part(booking, "payment")
+    model, price = pricing.get("model"), whole(special.get("amount"))
+    if price is None and model in ("fixed", "per_person", "hourly"):
+        price = whole(pricing.get("amount"))
+    if not price:
+        return
+    amount, currency = whole(payment.get("amount")), special.get("currency", pricing.get("currency"))
+    if amount is None:
+        yield "payment.amount is missing"
+    elif payment.get("currency") != currency:
+        yield f"payment.currency is {payment.get('currency')!r}, but {currency!r} before"
+    # USP takes the tax out of the amount, and an hourly price depends on the length.
+    elif price not in (amount, amount + (whole(payment.get("tax_amount")) or 0)) and (model != "hourly" or special):
+        yield f"payment.amount is {amount}, but the price was {price}"
 
 
 def credential_problems(reply, slot, agent):
@@ -433,6 +452,8 @@ class Check(level_1.Check):
             self.fail("booking", problem)
         if made.booking.get("status") == "confirmed":
             self.fail("approval")
+        for problem in price_problems(made.booking, first, service):
+            self.fail("booked-price", problem)
         if "booking_url" in made.booking:
             self.fail("booking-url", str(made.booking["booking_url"]))
         if first["id"] in self.offered(service, first):

@@ -20,7 +20,7 @@ Rules for every profile in this project:
 
 **Question:** what is the least I have to publish and run so that any agent can find me and act on my offer?
 
-**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.8, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
+**Requirements:** the [draft of the profile](small-provider/profile.md), version 0.9, says what is needed on levels 0, 1 and 2 and how it is checked. Level 2 covers appointments that are paid on site.
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
@@ -212,7 +212,7 @@ Each booking in LatePoint has an address where the customer can see it without a
 2. *Which proof can a provider ask for that agents can give?* Whether any assistant signs its requests to USP, or uses `platform_key_pop`, is not known; two searches found none (`GAP-ID-01`).
 3. *What stops false bookings?* The plugin uses limits and approval by the provider, which USP has as `confirmation_mode: manual`. Approval is work for the provider, and one caller can use up a common limit. A confirmation by email has not been tried.
 4. *How does an agent know that a tool books, and that a fee is possible?* (`GAP-SEM-02`)
-5. *Where does the person see what will be booked, and agree to it?* In the agent or at the provider (`GAP-UI-03`).
+5. *Where does the person see what will be booked, and agree to it?* In the agent or at the provider (`GAP-UI-03`). In USP the booking tool cannot take the price that the person saw (`GAP-TXN-04`).
 6. *What does the person keep as proof?* USP returns the booking, but no signed receipt was found in it (`GAP-UI-03`).
 7. *Which data does the provider need?* USP requires first name, last name and email address for every booking. Not every appointment needs all three.
 8. *How does an agent without an account learn that the business refused its booking?* USP says in section 10.1.6 that the credential ends when a booking is cancelled, and it requires one, or an equivalent check, to look the booking up. The plugin keeps the credential usable until the appointment, which departs from USP.

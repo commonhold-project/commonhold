@@ -60,6 +60,8 @@ class Salon(Pages):
     asked, and the answer.
     """
 
+    every, page = 45, 20  # minutes between two starts, free times on a page
+
     def __init__(self, alter=None, stream=False, earlier=(level_1.EARLIER, None)):
         pages = example()
         pages[CATALOGUE]["entries"].append(copy.deepcopy(ENTRY))
@@ -140,15 +142,15 @@ class Salon(Pages):
         return {"services": [self.find(wanted) for wanted in dict.fromkeys(ids) if self.find(wanted)], "messages": messages}
 
     def usp_availability_query(self, service_id, start_date, end_date, date_bounds_timezone=None, cursor=None):
-        """Open from Tuesday to Friday, 9 to 18; a new page after 20 free times."""
+        """Open from Tuesday to Friday, 9 to 18; a new page after `page` free times."""
         if not self.find(service_id):
             raise LookupError("service_not_found")
         zone = ZoneInfo(date_bounds_timezone or "Europe/Berlin")
         first, last = (datetime.combine(datetime.fromisoformat(day), time(), zone) for day in (start_date, end_date))
         slots, day = [], first.astimezone(BERLIN).date()
         while day <= (last + timedelta(days=1)).astimezone(BERLIN).date():
-            for step in range(12 if day.weekday() in (1, 2, 3, 4) else 0):
-                start = datetime.combine(day, time(9), BERLIN) + step * timedelta(minutes=45)
+            for step in range(495 // self.every + 1 if day.weekday() in (1, 2, 3, 4) else 0):
+                start = datetime.combine(day, time(9), BERLIN) + step * timedelta(minutes=self.every)
                 if max(first, NOW) <= start < last + timedelta(days=1):
                     end = start + timedelta(minutes=45)
                     slot = {"id": f"{service_id}-{start:%Y%m%d%H%M}", "service_id": service_id, "duration": "PT45M"}
@@ -159,8 +161,8 @@ class Salon(Pages):
             "service_id": service_id,
             "applied_date_bounds_timezone": zone.key,
             "business_timezone": "Europe/Berlin",
-            "slots": slots[at : at + 20],
-            "pagination": {"cursor": str(at + 20), "has_more": True} if at + 20 < len(slots) else {"cursor": None, "has_more": False},
+            "slots": slots[at : at + self.page],
+            "pagination": {"cursor": str(at + self.page), "has_more": True} if at + self.page < len(slots) else {"cursor": None, "has_more": False},
         }
 
 

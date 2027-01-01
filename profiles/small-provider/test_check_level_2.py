@@ -9,7 +9,7 @@ import secrets
 import threading
 import time
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta
 from email.message import Message
 from unittest import mock
 
@@ -154,6 +154,9 @@ class Bookable(Salon):
     def taken(self):
         return {item["slot"]["id"] for item in self.bookings.values() if item["status"] in ("pending", "confirmed")}
 
+    def free(self, number):
+        return number not in self.taken()
+
     def usp_availability_query(self, **asked):
         found = super().usp_availability_query(**asked)
         gone = self.taken() if "not-kept" not in self.faults else set()
@@ -167,7 +170,7 @@ class Bookable(Salon):
         repeat = ("" if "any-agent" in self.faults else agent, usp.get("idempotency_key"))
         order = json.dumps({key: value for key, value in arguments.items() if key != "_meta"}, sort_keys=True)
         if "no-lock" in self.faults:
-            free = arguments["slot_id"] not in self.taken()
+            free = self.free(arguments["slot_id"])
             time.sleep(0.05)
             return self.book(agent, arguments, free)
         with self.lock:
@@ -176,7 +179,7 @@ class Bookable(Salon):
                 if self.but("any-order", before != order):
                     raise Refusal("idempotency_conflict")
                 return {"booking": answer["booking"]} if "loses-credential" in self.faults else answer
-            answer = self.book(agent, arguments, "double" in self.faults or arguments["slot_id"] not in self.taken())
+            answer = self.book(agent, arguments, "double" in self.faults or self.free(arguments["slot_id"]))
             self.repeated[repeat] = order, answer
             return answer
 
@@ -317,6 +320,24 @@ class Few(Bookable):
         return {**found, "slots": slots}
 
 
+class Stepped(Bookable):
+    """One person who takes 45 minutes, with a start every quarter of an hour."""
+
+    every, page = 15, 100
+
+    def clashes(self, number):
+        start, *others = (datetime.strptime(item[-12:], "%Y%m%d%H%M") for item in (number, *self.taken()))
+        return any(abs(start - other) < timedelta(minutes=45) for other in others)
+
+    def free(self, number):
+        return super().free(number) and not self.but("books-overlap", self.clashes(number))
+
+    def usp_availability_query(self, **asked):
+        found = super().usp_availability_query(**asked)
+        slots = [slot for slot in found["slots"] if not self.but("offers-overlap", self.clashes(slot["id"]))]
+        return {**found, "slots": [{**slot, "resources": [{"id": "p1", "type": "staff"}]} for slot in slots]}
+
+
 POLICY = ("authorization", "accepted_mechanisms")
 BOOKING, CREDENTIAL = ("booking",), ("booking_scoped_credential",)
 FAILING = [
@@ -374,6 +395,8 @@ FAILING = [
     ("credential", answer(CREATE, (*CREDENTIAL, "scope"), "all")),
     ("credential", lambda: Bookable(alter=lambda called, _, found: found["booking"].update(secret=found["booking_scoped_credential"]["value"]) if called == CREATE else None)),
     ("time-kept", faulty("not-kept")),
+    ("time-kept", lambda: Stepped("offers-overlap")),
+    ("double-booking", lambda: Stepped("books-overlap")),
     ("double-booking", faulty("double")),
     ("simultaneous", faulty("no-lock")),
     ("repeat", faulty("forgets")),
@@ -412,6 +435,7 @@ FAILING = [
 # Faults that show in more than one place.
 ALSO = {
     "double": {"simultaneous", "time-freed"},
+    "books-overlap": {"time-freed"},
     "no-lock": {"repeat"},
     "still-booked": {"time-freed"},
     "soft": {"repeat", "proof-missing", "proof-once", "proof-key", "one-booking", "one-profile"},
@@ -499,6 +523,31 @@ class Variants(Quick):
                 salon = Few(*starts)
                 self.assertEqual(checked(salon).findings, [])
                 self.assertEqual({item["slot"]["start"][:16] for item in salon.bookings.values()}, {starts[0], starts[-1]})
+
+    def test_overlapping_times(self):
+        salon = Stepped()
+        one = checked(salon)
+        self.assertEqual((one.findings, one.booked), ([], {}))
+        self.assertTrue(one.clashing)
+        self.assertEqual(len(salon.bookings), 2)
+
+    def test_times_that_do_not_clash(self):
+        def slot(start, end, *who):
+            at = lambda clock: f"2027-01-05T{clock}:00+01:00"
+            return {"start": at(start), "end": at(end), "resources": [{"type": kind, "id": name} for kind, name in who]}
+
+        anna, room = ("staff", "1"), ("room", "1")
+        booked = slot("10:00", "10:45", anna, room)
+        for expected, other in (
+            (True, slot("10:15", "11:00", anna)),
+            (True, slot("09:30", "10:15", anna)),
+            (False, slot("10:45", "11:30", anna)),
+            (False, slot("09:15", "10:00", anna)),
+            (False, slot("10:15", "11:00", ("staff", "2"), room)),
+            (False, slot("10:15", "11:00")),
+        ):
+            with self.subTest(other=other):
+                self.assertIs(level_2.clash(booked, other), expected)
 
     def test_prices_that_do_not_have_to_be_compared(self):
         booking = lambda **payment: {"payment": {"status": "not_required", "timing": "at_service", **payment}}

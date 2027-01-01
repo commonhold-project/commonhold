@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. The project is in stage 2 of `docs/roadmap.md`, which adds profiles with reference implementations and conformance tests. The only code so far is in `profiles/small-provider/`: the generator, the check and a WordPress plugin for level 0, a check and a second WordPress plugin for level 1, and a check and a third WordPress plugin, only for test websites, for level 2. There is no build.
+Commonhold is a documentation project: a reference architecture, a dated map of existing standards and a register of gaps for the agent web. Stage 2 of `docs/roadmap.md` added profiles with reference implementations and conformance tests. The only code so far is in `profiles/small-provider/`: the generator, the check and a WordPress plugin for level 0, a check and a second WordPress plugin for level 1, and a check and a third WordPress plugin, only for test websites, for level 2. There is no build.
 
 "Commonhold" is the name of the project. "Agent web" and "agentic web" name the field, not the project.
 
@@ -12,7 +12,7 @@ The project deliberately defines no new wire protocol, agent format, token or le
 
 ## Where the project stands
 
-The project is in stage 2 of `docs/roadmap.md`, the profiles. Work starts with the small-provider profile: `profiles/small-provider/profile.md` is the draft with the requirements, `profiles/README.md` the outline with the reasons and open questions. The stage ends when a second, independent implementation of a profile passes its test suite.
+Stage 2 of `docs/roadmap.md`, the profiles, has met its exit criterion: an implementation from outside the project passes the checks of all three levels of the small-provider profile. Work on the profiles goes on. `profiles/small-provider/profile.md` is the draft with the requirements, `profiles/README.md` the outline with the reasons and open questions. The roadmap says what the criterion does not show and what is still to do.
 
 Stage 1, the map, ended with a check of every entry by the author's side, recorded in `docs/review.md`. That check is not a review: no one outside the project has confirmed the map yet. `docs/review.md` keeps the two in separate tables, and only a report through the form goes into the review record. Read an entry against its primary source again before a profile relies on it.
 
@@ -24,7 +24,7 @@ When someone from outside asks how to help, a review is still the most useful an
 - Do the check against the primary source: fetch it and quote the passage that confirms or contradicts the entry. Do not confirm an entry from memory. A review done this way counts, as `docs/review.md` says. Show the person the result before it is reported, ask what they know from their own work that the sources do not show, and say in the report that a model helped.
 - Report through the "Landscape review" form in the issue chooser, or open a pull request with the correction and its source.
 
-Do not start on the reference user agent of stage 3 before the exit criterion of stage 2 is met. The roadmap says that a stage which does not meet its exit criterion is not followed by the next. If such work is wanted earlier, the roadmap has to change first.
+Stage 3, the reference user agent, can begin but has not started. It is optional and depends on contributors, so start on it only when the maintainer asks for it. The roadmap says that a stage which does not meet its exit criterion is not followed by the next.
 
 ## Commands
 

@@ -1,6 +1,6 @@
 # Profiles
 
-Status: in preparation, starting with the small provider. There is a [first draft](small-provider/profile.md) of that profile, with levels 0 and 1. The outlines below are sketches for discussion: they give the reasons, what was tried and what is open. Nothing in this directory is final.
+Status: in preparation, starting with the small provider. There is a [draft](small-provider/profile.md) of that profile, with levels 0 to 2 and a [first implementation from outside](small-provider/profile.md#implementations). The outlines below are sketches for discussion: they give the reasons, what was tried and what is open. Nothing in this directory is final.
 
 ## What a profile is
 

@@ -23,8 +23,6 @@ A dated, sourced and vendor-neutral description of the field, from the view of u
 
 ## Stage 2: Profiles
 
-**State:** current stage. Work starts with the small-provider profile; no profile has been published yet.
-
 One or two conformance profiles, each composed strictly from existing specifications, each with a reference implementation and a test suite. See [profiles/README.md](../profiles/README.md).
 
 1. **Small provider.** The least a provider has to publish and run to be found and used by any agent, generated where possible from what the provider already has.
@@ -32,9 +30,15 @@ One or two conformance profiles, each composed strictly from existing specificat
 
 **Exit criterion:** a second, independent implementation of a profile passes its test suite.
 
-**Next step when met:** move the profile to a neutral forum. A [W3C Community Group](https://www.w3.org/community/about/faq/) needs five supporters and no membership fee and provides licence and patent terms for contributions.
+**State:** met. The first implementations of the [small-provider profile](../profiles/small-provider/profile.md) come from this project. The second, [Ghostlight Bindery](../profiles/small-provider/profile.md#implementations), was built outside it and passed the checks of all three levels on 2026-12-31. The profile is still a draft and is worked on further.
+
+**What this does not show:** Ghostlight Bindery is an invented business, built by an AI agent and run on a local address. That each part was written before its author read the check for it is the author's statement. No real business, public website or maker of booking software is known to use the profile, and there is only one implementation from outside. The [call for implementations](https://github.com/commonhold-project/commonhold/issues/48) therefore stays open.
+
+**Still to do:** the profile of a user-owned agent, which the criterion does not require, and the move of the small-provider profile to a neutral forum. A [W3C Community Group](https://www.w3.org/community/about/faq/) needs five supporters and no membership fee and provides licence and patent terms for contributions. The supporters have to be found first.
 
 ## Stage 3: Reference user agent
+
+**State:** can begin, not started. No contributors for it are known yet.
 
 An open user agent that renders provider-authored and declarative UI together, runs in a sandbox by default and is tested against a published host conformance suite. This is the most visible unoccupied position in the field and by far the largest piece of work. It is optional and depends on contributors.
 

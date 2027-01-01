@@ -24,7 +24,7 @@ Rules for every profile in this project:
 
 | Level | The provider runs | Candidate building blocks | Addresses |
 |---|---|---|---|
-| 0 · Described | Static, signed manifest files on its own domain. No server logic. | AI Catalog with the discovery terms of ARD, a schema.org description, `did:web` signatures | `GAP-COM-01`, `GAP-DISC-02` |
+| 0 · Described | Static manifest files on its own domain, preferably signed. No server logic. | AI Catalog with the discovery terms of ARD, a schema.org description, optionally `did:web` signatures | `GAP-COM-01`, `GAP-DISC-02` |
 | 1 · Queryable | One stateless endpoint with read-only capabilities and no login. | MCP (stateless HTTP) with an MCP Server Card, or A2A with an Agent Card; capability classes | `GAP-COM-01`, `GAP-SEM-02` |
 | 2 · Transactional | Authenticated capabilities, offers, receipts and optional presentation. | USP for appointments, UCP where it fits; the proofs of identity that USP names, or OAuth 2.1 as profiled by MCP; MCP Apps or A2UI | `GAP-ID-01`, `GAP-SEM-01`, `GAP-TXN-02`, `GAP-UI-01`, `GAP-UI-03` |
 
@@ -43,6 +43,8 @@ Everything in this section was read, and the example tried, on 2026-12-30.
 **The entry.** An Agent Card has to name at least one interface ([A2A](https://github.com/a2aproject/A2A/blob/main/specification/a2a.proto)), and a Server Card describes how to connect to a remote server ([MCP](https://github.com/modelcontextprotocol/ext-server-card)). A provider without an endpoint can use neither, so both belong to level 1. On level 0 the entry points to a description of the provider in schema.org terms: who it is, where, when it is open, what it offers and at what price. The entry's type is `application/ld+json`. Both specifications accept any media type, and neither lists this one among its known types.
 
 **The signature.** AI Catalog defines a profile that signs an entry or the whole catalogue with a key published in the provider's `did:web` document. All of it is static files.
+
+A signature is recommended on level 0, not required. A file read from the provider's own domain over HTTPS already shows where it comes from, and a signature costs the provider a key to keep and a file to renew before it expires. What a signature adds is that a copy can be trusted. Without one, a user agent that gets the entry from an index reads the provider's own file before it relies on it.
 
 **What was tried.** A catalogue for a fictional hair salon without an endpoint, signed as the specification describes. It is valid against ARD's JSON Schema. A changed price, a changed entry, an expired signature and a withdrawn key were each detected. The check used a script written for this purpose; the official tools have not been run on it yet.
 
@@ -108,7 +110,7 @@ So the idea is not new, and two registries accept such entries. Ora returned the
 
 **Open questions:**
 
-1. *Is a signature required on level 0?* A file fetched from the provider's own domain over HTTPS already shows where it comes from. A signature helps when an index passes on a copy. It costs the provider a key to keep and a file to renew before it expires.
+1. *From which level is a signature required?* Level 2 involves orders and payment, and receipts have to be signed there in any case. Level 1 is open.
 2. *Is the description a file of its own or part of the catalogue?* AI Catalog allows both. One file is simpler to host; two files let the website keep the description it may already have.
 3. *Are these the right fields?* No schema.org terms were found for deposits, for cancellation (`GAP-SEM-01`) or for a price on request.
 4. *What about builders without `/.well-known/`?* On Wix only the `<link>` element is left, with the catalogue at another address. ARD requires every consumer to follow that element. Whether the registries do has not been checked. Jimdo, IONOS and Strato have not been checked at all.

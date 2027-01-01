@@ -74,7 +74,7 @@ python3 check_level_2.py https://test.example/ --service service-1
 The requirements are those of [level 2](profile.md#level-2):
 
 - **The normal way.** The tools to book, look up and cancel are there and marked correctly. The answers have the form of USP. A booked time is not offered any more, and a cancelled one is offered again.
-- **Double bookings.** A booked time cannot be booked again. When six agents want the same time at the same moment, one of them gets it. A repeated request does not book twice.
+- **Double bookings.** A booked time cannot be booked again, and no other that needs the same person at that moment. To see the second, name a service that lasts longer than the time between two starts. When six agents want the same time at the same moment, one of them gets it. A repeated request does not book twice.
 - **Attacks.** Refused are: a request without a proof, a proof that is old, used before, changed, not signed or made for another website or tool, a credential with another key or for another booking, a proof without the credential, and a key that comes with another profile.
 - **Privacy.** A second booking with the same email address gets the same kind of answer as the first, so nobody learns who is a customer. The answer does not show which other bookings exist.
 - **Warnings.** A booking does not wait for approval by the business, does not name the price that was known before, or links to a page about it. USP allows all three for payment on site.

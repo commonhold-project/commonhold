@@ -65,8 +65,8 @@ ERRORS = {
     "test-times": "The service has two free times that can still be cancelled after booking.",
     "booking": "An agent without an account can book, and the answer has the form of USP.",
     "credential": "The answer has a credential for this one booking, bound to the key of the agent.",
-    "time-kept": "A booked time is not offered any more, also while the booking waits for approval.",
-    "double-booking": "A booked time cannot be booked again.",
+    "time-kept": "A booked time is not offered any more, and no other that needs the same person at that moment.",
+    "double-booking": "A booked time cannot be booked again, and no other that needs the same person at that moment.",
     "simultaneous": f"When {RIVALS} agents want the same time at the same moment, one of them gets it.",
     "repeat": "A request that is repeated with the same idempotency_key does not book again.",
     "same-answer": "The answer does not show whether the email address belongs to an earlier customer.",
@@ -249,6 +249,17 @@ def booking_problems(booking, slot, service, buyer, now):
             yield f"{key} is not a time with an offset"
 
 
+def staff(slot):
+    """Who is busy during a free time, if it says so."""
+    return {item["id"] for item in objects(slot.get("resources")) if item.get("type") == "staff" and filled(item.get("id"))}
+
+
+def clash(slot, other):
+    """Whether two free times need the same person at the same moment. Rooms can hold more than one."""
+    starts, ends = ([moment(item[key]) for item in (slot, other)] for key in ("start", "end"))
+    return bool(staff(slot) & staff(other)) and max(starts) < min(ends)
+
+
 def price_problems(booking, slot, service):
     """Whether the booking has the price that could be read before it was made."""
     pricing, special, payment = part(service, "pricing"), part(slot, "pricing"), part(booking, "payment")
@@ -302,6 +313,7 @@ class Check(level_1.Check):
         self.wanted, self.profile = service, profile
         self.started, self.tidying = time.monotonic(), False
         self.booked = {}  # number of a booking: who made it, with which credential
+        self.clashing = None  # a free time that needs the same person as the first that is booked
         self.lock = threading.Lock()
 
     def clock(self):
@@ -456,11 +468,13 @@ class Check(level_1.Check):
             self.fail("booked-price", problem)
         if "booking_url" in made.booking:
             self.fail("booking-url", str(made.booking["booking_url"]))
-        if first["id"] in self.offered(service, first):
-            self.fail("time-kept", first["start"])
-        other = self.ask(self.agent(), CREATE, order)
-        if other.code != "slot_unavailable" or other.protocol:
-            self.fail("double-booking", f"{first['start']}: {other}")
+        for slot in self.offered(service, first):
+            if slot["id"] == first["id"] or clash(first, slot):
+                self.fail("time-kept", f"{slot['start']} after {first['start']} was booked")
+        for slot in filter(None, (first, self.clashing)):
+            other = self.ask(self.agent(), CREATE, {**order, "slot_id": slot["id"]})
+            if other.code != "slot_unavailable" or other.protocol:
+                self.fail("double-booking", f"{slot['start']} after {first['start']} was booked: {other}")
         self.check_repeat(agent, order, repeat, made)
         self.check_order_proofs(agent, order)
         rival = self.check_rivals({**order, "slot_id": second["id"]}, made)
@@ -501,7 +515,9 @@ class Check(level_1.Check):
             slots = [slot for slot in slots if moment(slot["start"]) >= earliest]
             if not slots:
                 continue
-            first = first or slots[0]
+            if not first:
+                first = slots[0]
+                self.clashing = next((slot for slot in slots[1:] if clash(first, slot)), None)
             if moment(slots[-1]["start"]) >= moment(first["end"]) + timedelta(hours=1):
                 return first, slots[-1]
         self.fail("test-times", f"no two within {level_1.WEEKS} weeks from {earliest:%Y-%m-%d}")
@@ -518,7 +534,7 @@ class Check(level_1.Check):
 
     def offered(self, service, slot):
         day = moment(slot["start"]).date()
-        return [found["id"] for found in self.free_times(service, day, day) or []]
+        return self.free_times(service, day, day) or []
 
     def check_repeat(self, agent, order, repeat, made):
         again = self.ask(agent, CREATE, order, repeat=repeat)
@@ -646,7 +662,7 @@ class Check(level_1.Check):
         again = self.ask(agent, CANCEL, asked, credential=credential, repeat=str(uuid.uuid4()))
         if not again.refused() and again.code != "invalid_transition":
             self.fail("cancel", f"a second attempt: {again}")
-        if slot["id"] not in self.offered(service, slot):
+        if slot["id"] not in [found["id"] for found in self.offered(service, slot)]:
             self.fail("time-freed", slot["start"])
 
 

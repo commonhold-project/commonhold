@@ -1,6 +1,6 @@
 # Small-provider profile
 
-Version 0.9, draft, 2026-12-31. [Changes](#changes)
+Version 0.10, draft, 2027-01-01. [Changes](#changes)
 
 This draft says what a small provider publishes on level 0, what it runs on levels 1 and 2, and how each requirement is checked. It is for trying out. Only [one implementation](#implementations) so far comes from outside this project, so any part can still change. The reasons, what was tried and what is open are in the [outline](../README.md#small-provider).
 
@@ -210,8 +210,8 @@ A *time* is what one `id` among the free times stands for. If two people are fre
 |---|---|---|---|
 | `booking` | Must | An agent that has only a key of its own can book a free time. `booking` has an `id`, the `service_id` and `service_name`, the `slot` with `id`, `start`, `end` and `duration` as in the free time, the three members of `buyer` as given, the `party_size` 1, `created_at` and `updated_at`. The `status` is `confirmed` or `pending`. While it is `pending`, `confirmation_mode` is `manual` and `expires_at` says until when the time is kept. `confirmation_mode` is the same as in the `policies` of the service on level 1. | USP, 5.2 and 5.3.1 |
 | `credential` | Must | Beside the booking, and not inside it, the answer has a `booking_scoped_credential`. Its `value` begins with `bsc_` and has at least 26 characters, `expires_at` is not before the start of the appointment, and `cnf.jkt` is the thumbprint of the agent's key. It has nothing else. | USP, 10.1.6; until the appointment: profile |
-| `time-kept` | Must | A booked time is no longer among the free times, also while the booking is `pending`. | Profile; for `pending`, USP leaves it open |
-| `double-booking` | Must | A booked time cannot be booked again. | USP, 9.4.2 |
+| `time-kept` | Must | A booked time is no longer among the free times, also while the booking is `pending`. The same holds for every other time that overlaps with it and has the same `staff` in `resources`. | Profile; for `pending`, USP leaves it open |
+| `double-booking` | Must | A booked time cannot be booked again. Nor can another one that overlaps with it and has the same `staff`, for example when an agent asked for the free times earlier. | USP, 9.4.2; overlapping times: profile |
 | `simultaneous` | Must | When several agents want the same time at the same moment, one of them gets it. The check sends six. | Profile |
 | `repeat` | Must | The same request with the same `idempotency_key` and a new proof returns the first answer, with the credential, and makes no second booking. This applies to cancelling as well, but there the check also accepts a refusal, because the credential may have [ended with the booking](#what-this-version-does-not-cover). Another request with this `idempotency_key` is refused. It counts only together with the key of the agent: another agent that sends it does not get the answer. | USP, 5.3.1, 9.1.1 and 10.1.6; for each agent: profile |
 | `same-answer` | Must | The answer to a booking has the same form whether or not the email address belongs to an earlier customer. | Profile |
@@ -267,7 +267,7 @@ The check of level 2 makes real bookings and cancels them. Run it on a test webs
 - **Send the card with the headers that the Server Card document asks for**, so that clients in a browser can read it.
 - **On level 2, check that the time is free and book it in one step**, with a lock. LatePoint's own functions, with default settings, accepted two bookings of one time in ten of ten attempts at the same moment. Its setting that hides a time from others during the checkout [does not replace the lock](../README.md#level-2-in-outline).
 - **Limit the number of bookings by agents**, for each key and for all of them together. In each run the check makes two bookings with two keys and cancels them.
-- **Take away the other times of the same person too** when they overlap with a booking, also those of other services.
+- **Take away the times of other services too** when they overlap with a booking and need the same person. The check looks at one service only. It also does not see breaks between appointments, and nothing overlapping if the free times do not say in `resources` who is busy.
 - **Answer a waiting booking within 24 hours.** USP recommends this in section 3.9. If nobody has answered by `expires_at`, the booking becomes `canceled` and the time is free again. USP requires this in section 5.2; the check cannot wait for it.
 - **Change what level 1 says** when level 2 is added: a card or a tool that says it only reads, how to book, and `updatedAt`.
 - **Say in the description of `usp_bookings_create` what the person has to see and agree to first:** the service, the time, the price, the rules for cancelling and a fee, if there can be one. The provider cannot check that it happened.
@@ -305,6 +305,7 @@ Stage 2 of the [roadmap](../../docs/roadmap.md) ends when a second, independent 
 
 ## Changes
 
+- **0.10, 2027-01-01.** `time-kept` and `double-booking` on level 2 include times that overlap with the booked one and need the same person. Before, this was only advice, and the check did not notice it. An [answer in the forum of django-appointment](https://github.com/adamspd/django-appointment/discussions/616#discussioncomment-20978166) led to this.
 - **0.9, 2026-12-31.** `booked-price` on level 2 is new: the booking names the price. Not meeting it gives a warning and no error.
 - **0.8, 2026-12-31.** The check of level 2 finds the two free times of `test-times` also when they are in different weeks. Before, it refused a service with one free time a week, although the text allows it. `repeat` says that a repeated cancellation may be refused. The [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8257552718) found both.
 - **0.7, 2026-12-31.** `lookup` on level 1 says what happens when a service is asked for twice, and the check asks for one twice. The difference between a day and a time with an offset and an example with two time zones are new explanations. All three were unclear to the [first implementer from outside](https://github.com/commonhold-project/commonhold/issues/48#issuecomment-8240096471).
